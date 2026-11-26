@@ -1,0 +1,25 @@
+---
+interface Props {
+  /** `band` forces dark-band colours; otherwise the surrounding tone applies. */
+  variant?: 'default' | 'band';
+  class?: string;
+}
+
+const { variant = 'default', class: className } = Astro.props;
+---
+
+<span class:list={['tag', { 'tone-band': variant === 'band' }, className]}>
+  <slot />
+</span>
+
+<style>
+  .tag {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--tone-border);
+    border-radius: var(--radius-base);
+    color: var(--tone-text);
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+</style>

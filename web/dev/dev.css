@@ -1,0 +1,3 @@
+/* Development pages only: the site styles plus class names used in dev/. */
+@import '../src/styles/global.css';
+@source './';

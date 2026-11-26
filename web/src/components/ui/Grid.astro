@@ -1,0 +1,18 @@
+---
+// 4 columns, then 6 from 640px, then 12 from 1024px.
+interface Props {
+  as?: 'div' | 'ul' | 'ol';
+  class?: string;
+}
+
+const { as: Element = 'div', class: className } = Astro.props;
+---
+
+<Element
+  class:list={[
+    'grid grid-cols-4 gap-4 sm:grid-cols-6 sm:gap-6 lg:grid-cols-12',
+    className,
+  ]}
+>
+  <slot />
+</Element>

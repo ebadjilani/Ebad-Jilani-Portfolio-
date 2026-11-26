@@ -1,0 +1,154 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'type'> {
+  variant?: 'primary' | 'secondary' | 'quiet';
+  size?: 'md' | 'lg';
+  /** With an href the component renders a link, unless disabled or loading. */
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  loading?: boolean;
+  loadingLabel?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  loading = false,
+  loadingLabel = 'Loading',
+  disabled = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const inactive = Boolean(disabled) || loading;
+const isLink = href !== undefined && !inactive;
+const Element = isLink ? 'a' : 'button';
+const elementProps = isLink ? { href } : { type, disabled: inactive };
+---
+
+<Element
+  {...rest}
+  {...elementProps}
+  class:list={['button', `button-${variant}`, `button-${size}`, className]}
+  aria-busy={loading ? 'true' : undefined}
+>
+  <span class="labels">
+    <span class:list={['label', { hidden: loading }]}>
+      <slot />
+    </span>
+    <span class:list={['label', { hidden: !loading }]}>{loadingLabel}</span>
+  </span>
+</Element>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--size-control);
+    padding: 0.5rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-base);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-standard);
+  }
+
+  .button-lg {
+    min-height: var(--size-control-lg);
+    padding-inline: 1.5rem;
+  }
+
+  /* Both labels share one cell, so the width holds while loading. */
+  .labels {
+    display: grid;
+  }
+
+  .label {
+    grid-area: 1 / 1;
+  }
+
+  .label.hidden {
+    visibility: hidden;
+  }
+
+  .button-primary {
+    background-color: var(--tone-accent);
+    color: var(--tone-on-accent);
+  }
+
+  .button-secondary {
+    border-color: var(--tone-text);
+    color: var(--tone-text);
+  }
+
+  .button-quiet {
+    padding-inline: 0;
+    color: var(--tone-text);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (hover: hover) {
+    .button-primary:hover {
+      background-color: var(--tone-accent-hover);
+    }
+
+    .button-secondary:hover {
+      background-color: var(--tone-text);
+      color: var(--tone-bg);
+    }
+
+    .button-quiet:hover {
+      color: var(--tone-accent);
+    }
+  }
+
+  .button:active {
+    transition-duration: var(--duration-fast);
+  }
+
+  .button-primary:active {
+    background-color: var(--tone-accent-active);
+  }
+
+  .button-secondary:active {
+    border-color: var(--tone-accent-active);
+    background-color: var(--tone-accent-active);
+    color: var(--tone-on-accent);
+  }
+
+  .button-quiet:active {
+    color: var(--tone-accent-active);
+  }
+
+  .button:disabled {
+    border-color: transparent;
+    background-color: var(--tone-disabled-bg);
+    color: var(--tone-disabled-text);
+    cursor: not-allowed;
+  }
+
+  .button[aria-busy='true'] {
+    cursor: progress;
+  }
+
+  @media (forced-colors: active) {
+    .button {
+      border-color: ButtonText;
+    }
+
+    .button:disabled {
+      border-color: GrayText;
+    }
+  }
+</style>

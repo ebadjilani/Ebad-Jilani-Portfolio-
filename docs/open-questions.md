@@ -5,7 +5,7 @@ Nothing here may be published as fact until it is answered.
 ## Before Phase 3 (design system)
 
 - Will a Helvetica Now web licence be obtained? (See decision 0004.)
-- Self-host Inter as the fallback, or keep the system fonts?
+- Is the design system in decision 0005 visually approved?
 
 ## Before Phase 4 (CMS)
 

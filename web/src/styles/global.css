@@ -1,10 +1,94 @@
-@import 'tailwindcss';
+/* Class names are collected from src/ only. Development pages add their own. */
+@import 'tailwindcss' source('../');
+@import './tokens.css';
 
-/*
- * Typography is set here only. The system stack uses fonts already installed on
- * the visitor's device. See docs/decisions/0004. Design tokens arrive in Phase 3.
- */
-@theme {
-  --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+/* Tones: components read these, so they adapt to the surface they sit on. */
+@layer base {
+  :root,
+  .tone-paper,
+  .tone-surface {
+    --tone-bg: var(--color-paper);
+    --tone-panel: var(--color-surface);
+    --tone-text: var(--color-ink);
+    --tone-muted: var(--color-muted);
+    --tone-accent: var(--color-accent);
+    --tone-accent-hover: var(--color-accent-hover);
+    --tone-accent-active: var(--color-accent-active);
+    --tone-on-accent: var(--color-field);
+    --tone-border: var(--color-border);
+    --tone-rule: var(--color-rule);
+    --tone-disabled-bg: var(--color-disabled-bg);
+    --tone-disabled-text: var(--color-disabled-text);
+  }
+
+  .tone-surface {
+    --tone-bg: var(--color-surface);
+    --tone-panel: var(--color-paper);
+  }
+
+  .tone-band {
+    --tone-bg: var(--color-band);
+    --tone-panel: var(--color-band-surface);
+    --tone-text: var(--color-band-text);
+    --tone-muted: var(--color-band-muted);
+    --tone-accent: var(--color-band-accent);
+    --tone-accent-hover: var(--color-band-accent-hover);
+    --tone-accent-active: var(--color-band-accent-active);
+    --tone-on-accent: var(--color-band);
+    --tone-border: var(--color-band-border);
+    --tone-rule: var(--color-band-rule);
+    --tone-disabled-bg: var(--color-band-surface);
+    --tone-disabled-text: var(--color-band-muted);
+  }
+
+  .tone-paper,
+  .tone-surface,
+  .tone-band {
+    background-color: var(--tone-bg);
+    color: var(--tone-text);
+  }
+
+  body {
+    background-color: var(--tone-bg);
+    color: var(--tone-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--tone-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-tint);
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
 }

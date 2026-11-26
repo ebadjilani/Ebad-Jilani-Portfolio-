@@ -1,0 +1,126 @@
+/*
+ * Design tokens for "The Record". See docs/decisions/0005.
+ * `static` emits every variable, so component styles can use var().
+ */
+@theme static {
+  /* Colour: only these exist. */
+  --color-*: initial;
+
+  --color-paper: #f5f3ee;
+  --color-surface: #ece9e1;
+  --color-field: #ffffff;
+  --color-ink: #141412;
+  --color-muted: #5c5a54;
+  --color-accent: #0f5c46;
+  --color-accent-hover: #0b4735;
+  --color-accent-active: #083528;
+  --color-accent-tint: #dce9e2;
+  --color-rule: #d6d2c8;
+  --color-border: #7f7c74;
+  --color-error: #a3261b;
+  --color-error-tint: #f8e9e6;
+  --color-disabled-bg: #e2dfd6;
+  --color-disabled-text: #6f6c64;
+
+  --color-band: #0a100e;
+  --color-band-surface: #151d1a;
+  --color-band-text: #eef2ef;
+  --color-band-muted: #9da8a2;
+  --color-band-accent: #7ce0b0;
+  --color-band-accent-hover: #9de8c6;
+  --color-band-accent-active: #62cb9a;
+  --color-band-border: #6b7a73;
+  --color-band-rule: #2a3632;
+
+  /* Type families. Change --font-display to swap the heading font. */
+  --font-serif: initial;
+  --font-display: var(--font-newsreader, serif);
+  --font-sans: var(--font-inter, sans-serif);
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Type scale, fluid from 360px to 1280px. */
+  --text-*: initial;
+
+  --text-display: clamp(2.75rem, 1.478rem + 5.652vw, 6rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.015em;
+  --text-display--font-weight: 400;
+
+  --text-title: clamp(2.25rem, 1.565rem + 3.043vw, 4rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.01em;
+  --text-title--font-weight: 400;
+
+  --text-section: clamp(1.75rem, 1.457rem + 1.304vw, 2.5rem);
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.005em;
+  --text-section--font-weight: 450;
+
+  --text-card: clamp(1.375rem, 1.228rem + 0.652vw, 1.75rem);
+  --text-card--line-height: 1.2;
+  --text-card--font-weight: 500;
+
+  --text-lead: clamp(1.1875rem, 1.114rem + 0.326vw, 1.375rem);
+  --text-lead--line-height: 1.45;
+
+  --text-body: clamp(1.0625rem, 1.038rem + 0.109vw, 1.125rem);
+  --text-body--line-height: 1.6;
+
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+
+  --text-data: 0.875rem;
+  --text-data--line-height: 1.5;
+
+  /* Spacing uses a 4px base: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32. */
+  --spacing: 0.25rem;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --container-*: initial;
+  --container-page: 80rem;
+  --container-reading: 68ch;
+
+  --radius-*: initial;
+  --radius-base: 2px;
+
+  --shadow-*: initial;
+
+  --ease-*: initial;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-reveal: 450ms;
+  --duration-transition: 600ms;
+
+  --space-section: clamp(4rem, 2.435rem + 6.957vw, 8rem);
+  --space-gutter: 1rem;
+
+  --size-control: 2.75rem;
+  --size-control-lg: 3.25rem;
+  --size-icon: 1.25rem;
+
+  --layer-header: 10;
+  --layer-menu: 20;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --space-gutter: 1.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --space-gutter: 2rem;
+  }
+}

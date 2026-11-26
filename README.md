@@ -4,8 +4,8 @@ Personal portfolio website, replacing the current Carrd page.
 
 ## Status
 
-Phases 1 and 2 are set up. The website is a static Astro app with a placeholder
-page. The content studio is an empty workspace package until Phase 4.
+Phases 1 to 3 are set up: a static Astro app with the design system and a
+placeholder page. The content studio is an empty workspace package until Phase 4.
 
 ## Requirements
 
@@ -45,6 +45,15 @@ Run from the repository root.
 
 Formatting and linting cover `web/`. CI runs the checks and the build once the
 repository has a GitHub remote.
+
+## Design review pages
+
+Available only from `pnpm dev`. Production builds do not contain them.
+
+| Page | Address |
+| --- | --- |
+| Style guide | http://localhost:4321/dev/styleguide |
+| Hero mock-up | http://localhost:4321/dev/hero |
 
 ## Layout
 

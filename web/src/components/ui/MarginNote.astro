@@ -1,0 +1,43 @@
+---
+// Facts or numbered notes for the margin column. Place it in the document where
+// it should be read; the grid decides only where it appears.
+interface Props {
+  label?: string;
+  number?: number;
+  class?: string;
+}
+
+const { label, number, class: className } = Astro.props;
+---
+
+<div class:list={['margin-note', className]}>
+  {number !== undefined && (
+    <p class="number">
+      <span class="sr-only">Note </span>
+      {number}
+    </p>
+  )}
+  {label && <p class="label">{label}</p>}
+  <div>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .margin-note {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--tone-rule);
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+
+  .number {
+    color: var(--tone-accent);
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .label {
+    color: var(--tone-muted);
+  }
+</style>

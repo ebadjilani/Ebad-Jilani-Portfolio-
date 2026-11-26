@@ -1,0 +1,80 @@
+---
+// Static mock-up for visual approval. The real header and homepage come later.
+import Button from '../../src/components/ui/Button.astro';
+import Container from '../../src/components/ui/Container.astro';
+import Grid from '../../src/components/ui/Grid.astro';
+import MarginNote from '../../src/components/ui/MarginNote.astro';
+import DevLayout from '../DevLayout.astro';
+
+// "Work" is marked current to show that state.
+const links = ['Work', 'About', 'Experience'];
+---
+
+<DevLayout title="Hero mock-up">
+  <header class="border-rule border-b">
+    <Container class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 lg:min-h-18">
+      <span class="text-[1.125rem] font-semibold tracking-tight">
+        Ebad Jilani
+      </span>
+      <div class="flex items-center gap-3 lg:gap-8">
+        <nav aria-label="Mock-up" class="hidden lg:flex lg:gap-8">
+          {links.map((label, index) => (
+            <a
+              href="#work"
+              aria-current={index === 0 ? 'page' : undefined}
+              class="text-small inline-flex min-h-11 items-center font-medium decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <Button href="#work" variant="secondary">
+          Get in touch
+        </Button>
+        <span class="lg:hidden">
+          <Button variant="quiet">Menu</Button>
+        </span>
+      </div>
+    </Container>
+  </header>
+
+  <main>
+    <Container class="pt-12 pb-12 lg:pt-16">
+      <Grid>
+        <div class="col-span-4 sm:col-span-6 lg:col-span-9">
+          <h1 class="text-display">I design and build for the web.</h1>
+          <p class="text-lead text-muted max-w-reading mt-6">
+            Supporting sentence to be confirmed.
+          </p>
+          <div class="mt-8">
+            <Button href="#work" size="lg" class="w-full sm:w-auto">
+              See selected work
+            </Button>
+          </div>
+        </div>
+      </Grid>
+    </Container>
+
+    <Container class="pb-16">
+      <div id="work">
+        <Grid>
+          <MarginNote
+            label="Sample note"
+            class="col-span-4 self-start sm:col-span-6 lg:col-span-3"
+          >
+            Role, year and decisions will sit here.
+          </MarginNote>
+          <article class="col-span-4 sm:col-span-6 lg:col-span-9">
+            <div class="border-rule bg-surface text-muted flex aspect-16/10 items-center justify-center border">
+              Sample image
+            </div>
+            <h2 class="text-card mt-4">Sample project name</h2>
+            <p class="text-muted mt-1">
+              Sample sentence describing the project.
+            </p>
+          </article>
+        </Grid>
+      </div>
+    </Container>
+  </main>
+</DevLayout>

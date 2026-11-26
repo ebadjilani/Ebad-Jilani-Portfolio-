@@ -1,0 +1,29 @@
+---
+// Decorative divider, hidden from assistive technology.
+interface Props {
+  variant?: 'light' | 'band';
+  class?: string;
+}
+
+const { variant, class: className } = Astro.props;
+---
+
+<hr
+  aria-hidden="true"
+  class:list={['rule', variant && `rule-${variant}`, className]}
+/>
+
+<style>
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--tone-rule);
+  }
+
+  .rule-light {
+    border-color: var(--color-rule);
+  }
+
+  .rule-band {
+    border-color: var(--color-band-rule);
+  }
+</style>
