@@ -1,0 +1,69 @@
+---
+// The document shell. Slots: banner, header, default (main) and footer.
+import Fonts from '../components/seo/Fonts.astro';
+import Meta from '../components/seo/Meta.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  image?: string | undefined;
+  /** Stays true until launch. */
+  noindex?: boolean | undefined;
+  /** Extra attributes for <body>. */
+  bodyAttributes?: Record<string, string> | undefined;
+}
+
+const { title, description, image, noindex, bodyAttributes } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <Meta
+      title={title}
+      description={description}
+      image={image}
+      noindex={noindex}
+    />
+    <Fonts />
+  </head>
+  <body {...bodyAttributes}>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <slot name="banner" />
+    <slot name="header" />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>
+
+<style>
+  /* Off screen until it receives keyboard focus. */
+  .skip-link {
+    position: fixed;
+    z-index: calc(var(--layer-menu) + 1);
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-base);
+    background-color: var(--color-accent);
+    color: var(--color-field);
+    font-size: var(--text-small);
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

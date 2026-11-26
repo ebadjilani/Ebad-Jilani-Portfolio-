@@ -1,0 +1,26 @@
+---
+// Takes prepared attributes, so it knows nothing about the CMS.
+import type { ImageAttributes } from '../../lib/sanity/image.ts';
+
+interface Props {
+  image: ImageAttributes;
+  /** Use "eager" only for images visible on first load. */
+  loading?: 'lazy' | 'eager' | undefined;
+  class?: string | undefined;
+}
+
+const { image, loading = 'lazy', class: className } = Astro.props;
+const { placeholder, ...attributes } = image;
+---
+
+<img
+  {...attributes}
+  loading={loading}
+  decoding="async"
+  class:list={[className]}
+  style={
+    placeholder
+      ? `background-image: url("${placeholder}"); background-size: cover`
+      : undefined
+  }
+/>

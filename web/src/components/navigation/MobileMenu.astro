@@ -1,0 +1,150 @@
+---
+// A native modal dialog: it handles Escape, keeps focus inside and returns it.
+import type { NavItem } from '../../lib/site/navigation.ts';
+
+interface Props {
+  items: NavItem[];
+  secondary?: NavItem[] | undefined;
+}
+
+const { items, secondary = [] } = Astro.props;
+---
+
+<button
+  type="button"
+  class="menu-open"
+  data-menu-open
+  aria-haspopup="dialog"
+  aria-expanded="false"
+  aria-controls="site-menu"
+>
+  Menu
+</button>
+
+<dialog id="site-menu" aria-label="Menu">
+  <div class="panel">
+    <div class="top">
+      <button type="button" class="menu-close" data-menu-close>
+        Close
+      </button>
+    </div>
+    <nav aria-label="Menu">
+      <ul>
+        {items.map((item) => (
+          <li>
+            <a class="primary" href={item.href}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {secondary.length > 0 && (
+      <ul class="secondary">
+        {secondary.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#site-menu');
+  const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+
+  if (dialog && opener) {
+    opener.addEventListener('click', () => {
+      dialog.showModal();
+      opener.setAttribute('aria-expanded', 'true');
+    });
+    dialog.addEventListener('close', () => {
+      opener.setAttribute('aria-expanded', 'false');
+    });
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      if (target.closest('a, [data-menu-close]')) dialog.close();
+    });
+    // The wide layout shows the links in the header instead.
+    matchMedia('(width >= 64rem)').addEventListener('change', (query) => {
+      if (query.matches) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  /* Shown by the header only where scripts run on a narrow screen. */
+  .menu-open {
+    display: none;
+  }
+
+  .menu-open,
+  .menu-close {
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+    font-size: var(--text-small);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  @media (scripting: enabled) and (width < 64rem) {
+    .menu-open {
+      display: inline-block;
+    }
+  }
+
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    overflow-y: auto;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 0.5rem var(--space-gutter) 3rem;
+  }
+
+  .top {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: var(--size-control-lg);
+  }
+
+  .primary {
+    font-family: var(--font-display);
+    font-size: var(--text-section);
+  }
+
+  .secondary {
+    font-size: var(--text-small);
+  }
+</style>
+
+<style is:global>
+  /* The page behind an open menu does not scroll. */
+  :root:has(#site-menu[open]) {
+    overflow: hidden;
+  }
+</style>

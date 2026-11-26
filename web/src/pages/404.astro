@@ -1,0 +1,21 @@
+---
+import Header from '../components/navigation/Header.astro';
+import Button from '../components/ui/Button.astro';
+import Container from '../components/ui/Container.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found | Ebad Jilani">
+  <Header slot="header" wordmark={{ text: 'Ebad Jilani', href: '/' }} />
+  <Container class="py-16">
+    <h1 class="text-title">Page not found</h1>
+    <p class="text-lead text-muted mt-4">
+      The address may be wrong, or the page may have moved.
+    </p>
+    <div class="mt-8">
+      <Button href="/" size="lg">
+        Go to the home page
+      </Button>
+    </div>
+  </Container>
+</Base>

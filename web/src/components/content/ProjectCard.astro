@@ -1,0 +1,125 @@
+---
+// The whole card is clickable through one link, only when a page exists.
+import type { ImageAttributes } from '../../lib/sanity/image.ts';
+import ResponsiveImage from './ResponsiveImage.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  role: string;
+  industry?: string | undefined;
+  year?: string | undefined;
+  href?: string | undefined;
+  image?: ImageAttributes | undefined;
+  /** Text for the empty frame when there is no image. */
+  placeholder?: string | undefined;
+  loading?: 'lazy' | 'eager' | undefined;
+}
+
+const {
+  title,
+  summary,
+  role,
+  industry,
+  year,
+  href,
+  image,
+  placeholder,
+  loading,
+} = Astro.props;
+
+const facts = [
+  { label: 'Role', value: role },
+  { label: 'Industry', value: industry },
+  { label: 'Year', value: year },
+].filter((fact) => fact.value);
+---
+
+<article class:list={['card', { linked: href }]}>
+  <div class="frame">
+    {image ? (
+      <ResponsiveImage image={image} loading={loading} class="media" />
+    ) : (
+      <span class="empty">{placeholder}</span>
+    )}
+  </div>
+  <h3 class="text-card mt-4">{href ? <a href={href}>{title}</a> : title}</h3>
+  <p class="text-muted mt-1">{summary}</p>
+  <dl class="facts">
+    {facts.map((fact) => (
+      <div>
+        <dt class="sr-only">{fact.label}</dt>
+        <dd>{fact.value}</dd>
+      </div>
+    ))}
+  </dl>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    height: 100%;
+  }
+
+  .frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--tone-rule);
+    background-color: var(--color-surface);
+  }
+
+  .frame :global(.media) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  .empty {
+    color: var(--color-muted);
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    margin-top: 0.75rem;
+    font-size: var(--text-small);
+  }
+
+  /* Stretches the single link over the card. */
+  a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  a:focus-visible {
+    outline: none;
+  }
+
+  .card:has(a:focus-visible) {
+    outline: 2px solid var(--tone-accent);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    .linked:hover a {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+
+    .linked:hover :global(.media) {
+      transform: scale(1.02);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .linked:hover :global(.media) {
+      transform: none;
+    }
+  }
+</style>

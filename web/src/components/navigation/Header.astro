@@ -1,0 +1,151 @@
+---
+// Without scripts every link stays visible, and narrow screens wrap them.
+import type { NavItem } from '../../lib/site/navigation.ts';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import MobileMenu from './MobileMenu.astro';
+
+interface Props {
+  wordmark: { text: string; href: string };
+  items?: NavItem[] | undefined;
+  contact?: NavItem | undefined;
+  /** Extra links shown at the bottom of the menu. */
+  secondary?: NavItem[] | undefined;
+}
+
+const { wordmark, items = [], contact, secondary } = Astro.props;
+---
+
+<header>
+  <Container class="bar">
+    <a class="wordmark" href={wordmark.href}>
+      {wordmark.text}
+    </a>
+    {items.length > 0 && (
+      <nav class="inline-nav" aria-label="Main">
+        <ul>
+          {items.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={
+                  item.href === Astro.url.pathname ? 'page' : undefined
+                }
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <div class="actions">
+      {contact && (
+        <Button href={contact.href} variant="secondary">
+          {contact.label}
+        </Button>
+      )}
+      {items.length > 0 && <MobileMenu items={items} secondary={secondary} />}
+    </div>
+  </Container>
+</header>
+
+<style>
+  header {
+    border-bottom: 1px solid var(--color-rule);
+    background-color: var(--color-paper);
+  }
+
+  header :global(.bar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.5rem;
+    min-height: 4rem;
+    padding-block: 0.5rem;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-control);
+    margin-right: auto;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* Narrow and without scripts: the links take their own row. */
+  .inline-nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .inline-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+
+  .inline-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+    font-size: var(--text-small);
+    font-weight: 500;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5em;
+  }
+
+  .inline-nav a[aria-current='page'] {
+    text-decoration-line: underline;
+  }
+
+  @media (hover: hover) {
+    .inline-nav a:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  @media (scripting: enabled) and (width < 64rem) {
+    .inline-nav {
+      display: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    header :global(.bar) {
+      min-height: 4.5rem;
+      column-gap: 2rem;
+    }
+
+    .inline-nav {
+      order: 0;
+      width: auto;
+    }
+  }
+
+  /* A tall, wrapped header is not pinned. */
+  @media (scripting: enabled), (width >= 64rem) {
+    header {
+      position: sticky;
+      z-index: var(--layer-header);
+      top: 0;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Keeps headings clear of the pinned header. */
+  :root {
+    scroll-padding-top: 5.5rem;
+  }
+</style>
