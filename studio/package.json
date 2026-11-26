@@ -11,7 +11,7 @@
     "format:check": "prettier --check .",
     "test": "node --test \"tests/**/*.test.ts\"",
     "schema:validate": "sanity schemas validate",
-    "schema:extract": "sanity schemas extract --path schema.json",
+    "schema:extract": "sanity schemas extract --path schema.json --force",
     "typegen": "sanity typegen generate"
   },
   "dependencies": {

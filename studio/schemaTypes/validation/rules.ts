@@ -62,10 +62,10 @@ export function httpsUrl(value: unknown): Verdict {
 }
 
 export interface DateRange {
-  startDate?: string;
-  endDate?: string;
-  ongoing?: boolean;
-  current?: boolean;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
+  ongoing?: boolean | undefined;
+  current?: boolean | undefined;
 }
 
 /** Shared by project durations (`ongoing`) and experience (`current`). */

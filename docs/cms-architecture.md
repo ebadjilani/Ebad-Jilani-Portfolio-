@@ -22,6 +22,10 @@ Studio -> Sanity -> queries -> validation -> site types -> static pages
 
 Pages use only the getters in `web/src/lib/content/`.
 
+The website imports the publishing rules for links, addresses and dates from
+`studio/schemaTypes/validation/rules.ts`, so both sides apply one definition.
+A website build therefore needs the whole repository.
+
 ## Configuration
 
 | Variable | Used by | Secret |

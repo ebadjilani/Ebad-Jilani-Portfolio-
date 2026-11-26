@@ -7,5 +7,7 @@ export default defineCliConfig({
     path: '../web/src/**/*.{ts,astro}',
     schema: './schema.json',
     generates: '../web/src/lib/sanity/types.generated.ts',
+    // The output is excluded from formatting and linting.
+    formatGeneratedCode: false,
   },
 });

@@ -10,6 +10,7 @@ permissions:
 
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
+  DO_NOT_TRACK: '1'
 
 jobs:
   verify:
@@ -25,7 +26,12 @@ jobs:
           package-manager-cache: false
       - run: npm install -g pnpm@12.23.0
       - run: pnpm install --frozen-lockfile
+      - name: Check generated types are current
+        run: |
+          pnpm typegen
+          git diff --exit-code -- studio/schema.json web/src/lib/sanity/types.generated.ts
       - run: pnpm check
       - run: pnpm lint
       - run: pnpm format:check
+      - run: pnpm test
       - run: pnpm build

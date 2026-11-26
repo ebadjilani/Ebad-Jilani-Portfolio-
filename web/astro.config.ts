@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
+import { contentGuard } from './integrations/content-guard.mjs';
 import { devOnlyRoutes } from './integrations/dev-only-routes.mjs';
 
 const latin: [string, ...string[]] = [
@@ -27,7 +28,31 @@ const latin: [string, ...string[]] = [
 // Static output with no adapter. See docs/decisions/0003.
 export default defineConfig({
   output: 'static',
-  integrations: [devOnlyRoutes()],
+  integrations: [devOnlyRoutes(), contentGuard()],
+  env: {
+    schema: {
+      PUBLIC_SANITY_PROJECT_ID: envField.string({
+        context: 'server',
+        access: 'public',
+        optional: true,
+      }),
+      PUBLIC_SANITY_DATASET: envField.string({
+        context: 'server',
+        access: 'public',
+        optional: true,
+      }),
+      SANITY_API_READ_TOKEN: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      SANITY_PREVIEW: envField.boolean({
+        context: 'server',
+        access: 'public',
+        default: false,
+      }),
+    },
+  },
   fonts: [
     {
       provider: fontProviders.local(),

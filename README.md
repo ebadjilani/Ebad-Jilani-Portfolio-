@@ -4,8 +4,10 @@ Personal portfolio website, replacing the current Carrd page.
 
 ## Status
 
-Phases 1 to 3 are set up: a static Astro app with the design system and a
-placeholder page. The content studio is an empty workspace package until Phase 4.
+Phases 1 to 3 and 4A to 4C are set up: a static Astro app with the design
+system and a placeholder page, Sanity Studio schemas, and a content layer. No
+Sanity project is connected, so the Studio cannot be opened yet (Phase 4D) and
+no page reads content.
 
 ## Requirements
 
@@ -36,15 +38,24 @@ Run from the repository root.
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev` | Local server at http://localhost:4321 |
-| `pnpm check` | Astro and TypeScript checks |
+| `pnpm check` | Astro and TypeScript checks, website and Studio |
 | `pnpm lint` | ESLint, failing on warnings |
-| `pnpm format` | Format the website files |
+| `pnpm format` | Format website and Studio files |
 | `pnpm format:check` | Verify formatting |
+| `pnpm test` | Tests for content rules and the content layer, offline |
+| `pnpm typegen` | Regenerate the schema and query types, offline |
 | `pnpm build` | Static production build in `web/dist/` |
 | `pnpm preview` | Serve the production build locally |
 
-Formatting and linting cover `web/`. CI runs the checks and the build once the
-repository has a GitHub remote.
+Commit the files `pnpm typegen` changes. CI runs the checks, tests and build
+once the repository has a GitHub remote.
+
+The Sanity tools collect usage data unless opted out. To opt out for the current
+terminal:
+
+```powershell
+$env:DO_NOT_TRACK = '1'
+```
 
 ## Design review pages
 
