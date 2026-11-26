@@ -4,7 +4,8 @@ Nothing here may be published as fact until it is answered.
 
 ## Before Phase 3 (design system)
 
-- Is there a logo? Will a Helvetica Now web licence be bought?
+- Will a Helvetica Now web licence be obtained? (See decision 0004.)
+- Self-host Inter as the fallback, or keep the system fonts?
 
 ## Before Phase 4 (CMS)
 
