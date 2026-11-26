@@ -2,15 +2,15 @@
 
 Nothing here may be published as fact until it is answered.
 
-## Before Phase 3 (design system)
+## Typography
 
 - Will a Helvetica Now web licence be obtained? (See decision 0004.)
-- Is the design system in decision 0005 visually approved?
 
-## Before Phase 4 (CMS)
+## Before Phase 4D (connecting Sanity)
 
-- Who owns the Sanity account?
-- Does the free plan cover a portfolio that invites paid work?
+- The site owner will own the Sanity account. Is it created and confirmed?
+- Which pricing plan, and does it cover a portfolio that invites paid work?
+- Is the repository staying private? Review `content-inventory.md` first.
 
 ## Before Phase 6 (homepage)
 

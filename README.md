@@ -62,6 +62,9 @@ Available only from `pnpm dev`. Production builds do not contain them.
 | `web/` | Website |
 | `studio/` | Content studio |
 | `docs/decisions/` | Architecture and project decisions |
+| `docs/cms-architecture.md` | How content reaches the website |
+| `docs/content-models.md` | Content types and publishing rules |
+| `docs/content-inventory.md` | Public observations about existing projects |
 | `docs/open-questions.md` | Facts and choices still needed |
 
 ## Working rules

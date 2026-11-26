@@ -1,7 +1,7 @@
 # 0005: Design system and development-only pages
 
 - Date: 2026-11-27
-- Status: Implemented, awaiting visual approval
+- Status: Accepted; visually approved on 2026-11-27
 - Amends: fonts and token values in 0001, and the Phase 3 question in 0004
 
 ## Direction
