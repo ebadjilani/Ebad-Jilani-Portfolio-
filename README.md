@@ -4,9 +4,8 @@ Personal portfolio website, replacing the current Carrd page.
 
 ## Status
 
-Phase 1 (project initialisation) is set up. The website and the content studio
-are empty workspace packages; Astro arrives in Phase 2 and Sanity in Phase 4.
-There is nothing to build or run yet.
+Phases 1 and 2 are set up. The website is a static Astro app with a placeholder
+page. The content studio is an empty workspace package until Phase 4.
 
 ## Requirements
 
@@ -29,6 +28,23 @@ Run from the repository root:
 ```powershell
 pnpm install --frozen-lockfile
 ```
+
+## Commands
+
+Run from the repository root.
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Local server at http://localhost:4321 |
+| `pnpm check` | Astro and TypeScript checks |
+| `pnpm lint` | ESLint, failing on warnings |
+| `pnpm format` | Format the website files |
+| `pnpm format:check` | Verify formatting |
+| `pnpm build` | Static production build in `web/dist/` |
+| `pnpm preview` | Serve the production build locally |
+
+Formatting and linting cover `web/`. CI runs the checks and the build once the
+repository has a GitHub remote.
 
 ## Layout
 
