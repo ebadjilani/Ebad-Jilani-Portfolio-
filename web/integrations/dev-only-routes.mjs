@@ -8,6 +8,11 @@ import { DEV_ONLY_MARKER } from '../dev/marker.mjs';
 const routes = [
   { pattern: '/dev/styleguide', entrypoint: './dev/pages/styleguide.astro' },
   { pattern: '/dev/hero', entrypoint: './dev/pages/hero.astro' },
+  { pattern: '/dev/home', entrypoint: './dev/pages/home.astro' },
+  {
+    pattern: '/dev/home-minimal',
+    entrypoint: './dev/pages/home-minimal.astro',
+  },
 ];
 
 /**

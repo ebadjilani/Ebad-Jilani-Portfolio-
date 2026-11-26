@@ -1,0 +1,42 @@
+---
+import type { HomeModel } from '../../lib/site/home.ts';
+import Container from '../ui/Container.astro';
+import Grid from '../ui/Grid.astro';
+import Section from '../ui/Section.astro';
+
+interface Props {
+  testimonials: HomeModel['testimonials'];
+}
+
+const { testimonials } = Astro.props;
+---
+
+<Section id="testimonials" aria-labelledby="testimonials-heading">
+  <Container>
+    <Grid>
+      <h2
+        id="testimonials-heading"
+        class="text-section col-span-4 sm:col-span-6 lg:col-span-4"
+      >
+        Testimonials
+      </h2>
+      <ul class="col-span-4 sm:col-span-6 lg:col-span-8">
+        {testimonials.map((testimonial) => (
+          <li class="border-rule border-t py-8">
+            <figure>
+              <blockquote class="text-card font-display max-w-reading">
+                <p>{testimonial.quote}</p>
+              </blockquote>
+              <figcaption class="text-small mt-4">
+                <p class="font-semibold">{testimonial.name}</p>
+                {testimonial.affiliation && (
+                  <p class="text-muted">{testimonial.affiliation}</p>
+                )}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </Grid>
+  </Container>
+</Section>

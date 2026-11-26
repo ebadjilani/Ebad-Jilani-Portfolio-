@@ -12,10 +12,14 @@ Nothing here may be published as fact until it is answered.
 - Which pricing plan, and does it cover a portfolio that invites paid work?
 - Is the repository staying private? Review `content-inventory.md` first.
 
-## Before Phase 6 (homepage)
+## Before the public homepage can appear
 
-- Title, headline, services and working principles
-- Biography, original portrait, booking link and public contact details
+- Site title and description, and supporting headline text
+- At least one confirmed project to feature (three recommended), with captures
+- Services and working principles
+- Short introduction, original portrait, booking link and public contact details
+- Should the homepage also require at least one contact link? Without one, "Get
+  in touch" leads to a heading with no way to make contact.
 
 ## Before Phase 7 (work)
 

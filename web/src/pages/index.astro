@@ -1,12 +1,51 @@
 ---
-// Temporary placeholder. The real homepage is built in Phase 6.
+// The homepage appears once enough content is published. Until then this is a
+// placeholder: production never fills gaps with sample text.
+import HomeView from '../components/sections/HomeView.astro';
 import Container from '../components/ui/Container.astro';
 import Base from '../layouts/Base.astro';
+import {
+  getAboutPage,
+  getExperience,
+  getHomePage,
+  getImageAttributes,
+  getProjects,
+  getSiteSettings,
+  getTestimonials,
+} from '../lib/content/index.ts';
+import { buildHome, isHomeReady, type HomeContent } from '../lib/site/home.ts';
+
+const [settings, home, about, projects, experience, testimonials] =
+  await Promise.all([
+    getSiteSettings(),
+    getHomePage(),
+    getAboutPage(),
+    getProjects(),
+    getExperience(),
+    getTestimonials(),
+  ]);
+
+const content: HomeContent = {
+  settings,
+  home,
+  about,
+  projects,
+  experience,
+  testimonials,
+};
+
+const model = isHomeReady(content)
+  ? buildHome(content, { homePath: '/', image: getImageAttributes })
+  : undefined;
 ---
 
-<Base title="Ebad Jilani">
-  <Container class="py-16">
-    <h1 class="text-title">Ebad Jilani</h1>
-    <p class="text-lead text-muted mt-4">Portfolio in progress.</p>
-  </Container>
-</Base>
+{model ? (
+  <HomeView model={model} />
+) : (
+  <Base title="Ebad Jilani">
+    <Container class="py-16">
+      <h1 class="text-title">Ebad Jilani</h1>
+      <p class="text-lead text-muted mt-4">Portfolio in progress.</p>
+    </Container>
+  </Base>
+)}

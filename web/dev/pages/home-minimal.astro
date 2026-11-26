@@ -1,0 +1,23 @@
+---
+import HomeView from '../../src/components/sections/HomeView.astro';
+import { buildHome, isHomeReady } from '../../src/lib/site/home.ts';
+import { minimalContent } from '../fixtures/home.ts';
+import { DEV_ONLY_MARKER } from '../marker.mjs';
+import SampleBanner from '../SampleBanner.astro';
+
+if (!isHomeReady(minimalContent)) {
+  throw new Error('Sample content is incomplete.');
+}
+const model = buildHome(minimalContent, {
+  homePath: '/dev/home-minimal',
+  image: () => undefined,
+});
+---
+
+<HomeView
+  model={model}
+  placeholder="Sample image"
+  bodyAttributes={{ 'data-marker': DEV_ONLY_MARKER }}
+>
+  <SampleBanner slot="banner" />
+</HomeView>

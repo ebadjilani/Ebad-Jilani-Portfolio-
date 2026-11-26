@@ -1,0 +1,57 @@
+---
+// The whole homepage, for production and for the sample pages alike. A section
+// with no content is left out.
+import Base from '../../layouts/Base.astro';
+import type { HomeModel } from '../../lib/site/home.ts';
+import Footer from '../navigation/Footer.astro';
+import Header from '../navigation/Header.astro';
+import AboutSummary from './AboutSummary.astro';
+import Approach from './Approach.astro';
+import ContactCta from './ContactCta.astro';
+import Hero from './Hero.astro';
+import SelectedWork from './SelectedWork.astro';
+import Services from './Services.astro';
+import Testimonials from './Testimonials.astro';
+
+interface Props {
+  model: HomeModel;
+  /** Text for empty image frames. */
+  placeholder?: string | undefined;
+  bodyAttributes?: Record<string, string> | undefined;
+}
+
+const { model, placeholder, bodyAttributes } = Astro.props;
+---
+
+<Base
+  title={model.meta.title}
+  description={model.meta.description}
+  image={model.meta.image}
+  bodyAttributes={bodyAttributes}
+>
+  <slot name="banner" slot="banner" />
+  <Header
+    slot="header"
+    wordmark={model.wordmark}
+    items={model.navigation}
+    contact={model.contact}
+    secondary={model.contacts}
+  />
+  <Hero {...model.hero} />
+  {model.projects.length > 0 && (
+    <SelectedWork projects={model.projects} placeholder={placeholder} />
+  )}
+  {model.services.length > 0 && <Services services={model.services} />}
+  {model.principles.length > 0 && <Approach principles={model.principles} />}
+  {model.about && <AboutSummary {...model.about} />}
+  {model.testimonials.length > 0 && (
+    <Testimonials testimonials={model.testimonials} />
+  )}
+  <ContactCta {...model.contactSection} />
+  <Footer
+    slot="footer"
+    name={model.wordmark.text}
+    items={model.navigation}
+    contacts={model.contacts}
+  />
+</Base>

@@ -6,8 +6,10 @@ import {
   SANITY_PREVIEW,
 } from 'astro:env/server';
 import { createSanityClient } from '../sanity/client.ts';
+import { imageAttributes } from '../sanity/image.ts';
 import { readSanityConfig } from '../sanity/config.ts';
 import { createContent } from './source.ts';
+import type { SiteImage } from './types.ts';
 
 const config = readSanityConfig(
   {
@@ -33,5 +35,11 @@ export const {
 } = createContent(
   client ? (query, params) => client.fetch<unknown>(query, params) : null,
 );
+
+/** Image attributes for published content; nothing without a CMS. */
+export function getImageAttributes(image: SiteImage, sizes: string) {
+  if (!config.configured) return undefined;
+  return imageAttributes(image, config, { sizes });
+}
 
 export type * from './types.ts';

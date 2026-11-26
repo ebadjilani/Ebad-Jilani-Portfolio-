@@ -1,0 +1,27 @@
+---
+// The headline is never animated.
+import type { HomeModel } from '../../lib/site/home.ts';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import Grid from '../ui/Grid.astro';
+
+type Props = HomeModel['hero'];
+
+const { headline, intro, action } = Astro.props;
+---
+
+<Container class="pt-12 pb-12 lg:pt-16">
+  <Grid>
+    <div class="col-span-4 sm:col-span-6 lg:col-span-9">
+      <h1 class="text-display">{headline}</h1>
+      {intro && <p class="text-lead text-muted max-w-reading mt-6">{intro}</p>}
+      {action && (
+        <div class="mt-8">
+          <Button href={action.href} size="lg" class="w-full sm:w-auto">
+            {action.label}
+          </Button>
+        </div>
+      )}
+    </div>
+  </Grid>
+</Container>

@@ -1,0 +1,42 @@
+---
+// Text comes first in the document and on narrow screens.
+import type { HomeModel } from '../../lib/site/home.ts';
+import ResponsiveImage from '../content/ResponsiveImage.astro';
+import Container from '../ui/Container.astro';
+import Grid from '../ui/Grid.astro';
+import MarginNote from '../ui/MarginNote.astro';
+import Section from '../ui/Section.astro';
+
+type Props = NonNullable<HomeModel['about']>;
+
+const { introduction, portrait, role } = Astro.props;
+---
+
+<Section id="about" tone="surface" aria-labelledby="about-heading">
+  <Container>
+    <Grid>
+      <h2
+        id="about-heading"
+        class="text-section col-span-4 sm:col-span-6 lg:col-span-4"
+      >
+        About
+      </h2>
+      <div class="col-span-4 sm:col-span-6 lg:col-span-5">
+        {introduction && <p class="text-lead">{introduction}</p>}
+        {role && (
+          <div id="experience" class="mt-8">
+            <MarginNote label="Current role">
+              <p>{role.position}</p>
+              <p class="text-muted">{role.company}</p>
+            </MarginNote>
+          </div>
+        )}
+      </div>
+      {portrait && (
+        <div class="col-span-4 sm:col-span-3 lg:col-span-3">
+          <ResponsiveImage image={portrait} class="h-auto w-full" />
+        </div>
+      )}
+    </Grid>
+  </Container>
+</Section>

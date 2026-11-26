@@ -4,10 +4,10 @@ Personal portfolio website, replacing the current Carrd page.
 
 ## Status
 
-Phases 1 to 3 and 4A to 4C are set up: a static Astro app with the design
-system and a placeholder page, Sanity Studio schemas, and a content layer. No
-Sanity project is connected, so the Studio cannot be opened yet (Phase 4D) and
-no page reads content.
+Phases 1 to 3, 4A to 4C, 5 and 6 are set up: the design system, Sanity Studio
+schemas, a content layer, shared layouts and the homepage. No Sanity project is
+connected (Phase 4D), so the Studio cannot be opened and the public homepage
+still shows a placeholder.
 
 ## Requirements
 
@@ -65,6 +65,10 @@ Available only from `pnpm dev`. Production builds do not contain them.
 | --- | --- |
 | Style guide | http://localhost:4321/dev/styleguide |
 | Hero mock-up | http://localhost:4321/dev/hero |
+| Homepage with sample content | http://localhost:4321/dev/home |
+| Homepage with little content | http://localhost:4321/dev/home-minimal |
+
+Restart the development server after adding a development page.
 
 ## Layout
 
