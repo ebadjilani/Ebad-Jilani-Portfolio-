@@ -1,0 +1,6 @@
+packages:
+  - web
+  - studio
+
+# Fail the install when the Node or pnpm version does not match "engines".
+engineStrict: true

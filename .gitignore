@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output and tool caches
+dist/
+.astro/
+.vercel/
+.sanity/
+.lighthouseci/
+*.tsbuildinfo
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+
+# Environment files (only the example is committed)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Content exports and backups
+*.tar.gz
+
+# Local editor and operating system files
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+Desktop.ini
