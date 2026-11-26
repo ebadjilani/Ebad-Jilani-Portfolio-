@@ -1,0 +1,4 @@
+dist/
+.sanity/
+node_modules/
+schema.json

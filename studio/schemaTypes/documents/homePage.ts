@@ -1,0 +1,21 @@
+import { defineArrayMember, defineField, defineType } from 'sanity';
+
+export const homePage = defineType({
+  name: 'homePage',
+  title: 'Home page',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'headline',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({ name: 'intro', type: 'text', rows: 3 }),
+    defineField({
+      name: 'services',
+      type: 'array',
+      of: [defineArrayMember({ type: 'service' })],
+    }),
+  ],
+  preview: { prepare: () => ({ title: 'Home page' }) },
+});

@@ -2,5 +2,31 @@
   "name": "studio",
   "version": "0.0.0",
   "private": true,
-  "description": "Sanity Studio. Initialised in Phase 4."
+  "description": "Sanity Studio.",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "schema:validate": "sanity schemas validate",
+    "schema:extract": "sanity schemas extract --path schema.json",
+    "typegen": "sanity typegen generate"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanity": "6.25.0",
+    "styled-components": "6.7.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.1",
+    "eslint": "10.15.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
 }
