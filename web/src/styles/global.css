@@ -1,52 +1,17 @@
-/* Class names are collected from src/ only. Development pages add their own. */
+/* Class names are collected from src/ only. */
 @import 'tailwindcss' source('../');
 @import './tokens.css';
-@import './atmosphere.css';
-@import './motion.css';
 
-/* Tones: components read these, so they adapt to the surface they sit on. */
 @layer base {
-  :root,
-  .tone-canvas,
-  .tone-surface,
-  .tone-band {
-    --tone-bg: var(--color-canvas);
-    --tone-panel: var(--color-surface);
-    --tone-text: var(--color-fg);
-    --tone-muted: var(--color-muted);
-    --tone-accent: var(--color-accent);
-    --tone-accent-hover: var(--color-accent-hover);
-    --tone-accent-active: var(--color-accent-active);
-    --tone-on-accent: var(--color-on-accent);
-    --tone-border: var(--color-border);
-    --tone-rule: var(--color-rule);
-    --tone-disabled-bg: var(--color-disabled-bg);
-    --tone-disabled-text: var(--color-disabled-fg);
-  }
-
-  .tone-surface {
-    --tone-bg: var(--color-surface);
-    --tone-panel: var(--color-raised);
-  }
-
-  .tone-band {
-    --tone-bg: var(--color-deep);
-  }
-
-  .tone-canvas,
-  .tone-surface,
-  .tone-band {
-    background-color: var(--tone-bg);
-    color: var(--tone-text);
-  }
-
   html {
     background-color: var(--color-canvas);
-    color-scheme: dark;
+    color-scheme: light;
+    /* Keeps headings clear of the pinned header. */
+    scroll-padding-top: 5rem;
   }
 
   body {
-    color: var(--tone-text);
+    color: var(--color-fg);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
@@ -55,10 +20,8 @@
 
   h1,
   h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
-    font-optical-sizing: auto;
+  h3 {
+    font-weight: 600;
     text-wrap: balance;
     overflow-wrap: break-word;
   }
@@ -68,7 +31,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--tone-accent);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 
@@ -76,17 +39,48 @@
     background-color: var(--color-accent);
     color: var(--color-on-accent);
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    animation-delay: 0ms !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: var(--space-gutter);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.625rem 1.375rem;
+    border: 1px solid var(--color-fg);
+    border-radius: var(--radius-base);
+    font-size: var(--text-small);
+    font-weight: 500;
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      color 150ms;
+  }
+
+  .button-solid {
+    background-color: var(--color-fg);
+    color: var(--color-canvas);
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent);
+      color: var(--color-on-accent);
+    }
   }
 }

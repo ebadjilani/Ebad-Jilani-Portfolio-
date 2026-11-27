@@ -1,24 +1,18 @@
 ---
 // CMS rich text. Headings are lowered so they sit under the section heading.
 import { PortableText } from 'astro-portabletext';
-import type { CodeBlock, RichTextBlock } from '../../lib/content/types.ts';
-import ArticleHeading from './ArticleHeading.astro';
-import CodeSample from './CodeSample.astro';
+import type { RichTextBlock } from '../../lib/content/types.ts';
 import RichHeading from './RichHeading.astro';
 import RichLink from './RichLink.astro';
 
 interface Props {
-  value: (RichTextBlock | CodeBlock)[];
-  /** Headings sit directly under the page title. */
-  article?: boolean | undefined;
+  value: RichTextBlock[];
 }
 
-const { value, article = false } = Astro.props;
-const Heading = article ? ArticleHeading : RichHeading;
+const { value } = Astro.props;
 const components = {
-  block: { h2: Heading, h3: Heading },
+  block: { h2: RichHeading, h3: RichHeading },
   mark: { link: RichLink },
-  type: { codeBlock: CodeSample },
 };
 ---
 
@@ -28,12 +22,14 @@ const components = {
 
 <style>
   .rich {
-    max-width: var(--container-reading);
+    max-width: 66ch;
+    color: var(--color-muted);
   }
 
   .rich :global(p),
   .rich :global(ul),
-  .rich :global(ol) {
+  .rich :global(ol),
+  .rich :global(h3) {
     margin-top: 1.25rem;
   }
 
@@ -41,28 +37,17 @@ const components = {
     margin-top: 0;
   }
 
-  .rich :global(ul) {
-    list-style: none;
+  .rich :global(h3) {
+    color: var(--color-fg);
   }
 
-  .rich :global(ul li) {
-    position: relative;
-    padding: 0.625rem 0 0.625rem 1.75rem;
-    border-bottom: 1px solid var(--color-separator);
-  }
-
-  .rich :global(ul li::before) {
-    position: absolute;
-    top: 1.4rem;
-    left: 0;
-    width: 0.875rem;
-    height: 1px;
-    background-color: var(--accent, var(--color-accent));
-    content: '';
+  .rich :global(ul),
+  .rich :global(ol) {
+    padding-left: 1.5rem;
+    list-style: disc;
   }
 
   .rich :global(ol) {
-    padding-left: 1.5rem;
     list-style: decimal;
   }
 

@@ -22,22 +22,3 @@ export function websiteSchema(settings: SiteSettings, url?: string) {
     ...(url ? { url } : {}),
   };
 }
-
-/** The trail to a page. Needs a site address to be meaningful. */
-export function breadcrumbSchema(
-  trail: { name: string; path: string }[],
-  site: URL | undefined,
-) {
-  if (!site) return [];
-  return [
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: trail.map((item, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: item.name,
-        item: new URL(item.path, site).href,
-      })),
-    },
-  ];
-}

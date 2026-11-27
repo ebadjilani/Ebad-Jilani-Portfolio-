@@ -1,7 +1,7 @@
 # 0008: Dark portfolio, local content and motion
 
 - Date: 2026-11-27
-- Status: Accepted
+- Status: Replaced in part by decision 0009
 - Amends: decisions 0005 and 0007
 
 ## Colour and graphics

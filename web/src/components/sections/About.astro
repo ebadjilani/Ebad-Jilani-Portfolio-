@@ -1,0 +1,66 @@
+---
+import type { PageModel } from '../../lib/site/page.ts';
+import RichText from '../content/RichText.astro';
+import Split from './Split.astro';
+
+type Props = NonNullable<PageModel['about']>;
+
+const { introduction, biography, principles } = Astro.props;
+---
+
+<Split id="about" title="About">
+  {introduction && <p class="lead">{introduction}</p>}
+  {biography.length > 0 && <RichText value={biography} />}
+  {principles.length > 0 && (
+    <>
+      <h3 class="text-title how">How I work</h3>
+      <dl>
+        {principles.map((principle) => (
+          <div>
+            <dt>{principle.title}</dt>
+            <dd>{principle.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )}
+</Split>
+
+<style>
+  .lead {
+    max-width: 40ch;
+    margin-bottom: 1.5rem;
+    font-size: var(--text-lead);
+    font-weight: 500;
+    line-height: var(--text-lead--line-height);
+  }
+
+  .how {
+    margin-top: 3.5rem;
+  }
+
+  dl {
+    margin-top: 1.25rem;
+  }
+
+  dl div {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.125rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    color: var(--color-muted);
+  }
+
+  @media (width >= 40rem) {
+    dl div {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
+</style>

@@ -4,9 +4,10 @@ Personal portfolio website, replacing the current Carrd page.
 
 ## Status
 
-The dark portfolio is merged into `main`. It is not pushed or deployed. Content
-comes from this repository because no Sanity project is connected. Search engines
-are refused until launch. Facts still needing confirmation are in
+The website is one landing page. This version is on `feature/landing-page` and
+awaits review. It is not pushed or deployed. Content comes from this repository
+because no Sanity project is connected. Search engines are refused until launch.
+Facts still needing confirmation are in
 [docs/open-questions.md](docs/open-questions.md).
 
 ## Requirements
@@ -50,13 +51,10 @@ Run from the repository root.
 Commit the files `pnpm typegen` changes. CI runs the checks, tests and build
 once the repository has a GitHub remote.
 
-## Pages and content
+## Page and content
 
-| Page | Shown when |
-| --- | --- |
-| `/`, `/work`, `/work/[slug]`, `/about`, `/contact` | Now |
-| `/experience` | Confirmed experience exists |
-| `/blog`, `/blog/[slug]` | An article exists |
+`/` is the whole website. Experience and testimonials appear on it once confirmed
+content exists.
 
 Local content is in `web/src/lib/content/local/data.ts` and project captures in
 `web/src/assets/projects/`. Only the six slugs in
@@ -78,22 +76,6 @@ terminal:
 ```powershell
 $env:DO_NOT_TRACK = '1'
 ```
-
-## Design review pages
-
-Available only from `pnpm dev`. Production builds do not contain them.
-
-| Page | Address |
-| --- | --- |
-| Style guide | http://localhost:4321/dev/styleguide |
-| Hero mock-up | http://localhost:4321/dev/hero |
-| Homepage with sample content | http://localhost:4321/dev/home |
-| Homepage with little content | http://localhost:4321/dev/home-minimal |
-| Case study with every block | http://localhost:4321/dev/case-study |
-| Article | http://localhost:4321/dev/article |
-| Experience | http://localhost:4321/dev/experience |
-
-Restart the development server after adding a development page.
 
 ## Layout
 

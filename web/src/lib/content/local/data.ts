@@ -348,8 +348,8 @@ export const siteSettings = {
     title: 'Ebad Jilani | Software engineer and full-stack developer',
   },
   cta: {
-    primary: { label: 'See selected work', href: '/work' },
-    contact: { label: 'Get in touch', href: '/contact' },
+    primary: { label: 'See my work', href: '/#work' },
+    contact: { label: 'Get in touch', href: '/#contact' },
   },
 };
 

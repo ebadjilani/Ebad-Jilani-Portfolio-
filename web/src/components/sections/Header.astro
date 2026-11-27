@@ -1,0 +1,78 @@
+---
+// Links to sections of the same page, so no menu or script is needed.
+import type { LinkItem } from '../../lib/site/page.ts';
+
+interface Props {
+  name: string;
+  links: LinkItem[];
+}
+
+const { name, links } = Astro.props;
+---
+
+<header>
+  <div class="wrap bar">
+    <a class="name" href="#main">
+      {name}
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  header {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    border-bottom: 1px solid var(--color-rule);
+    background-color: var(--color-canvas);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1rem;
+    min-height: 4rem;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+  }
+
+  .name {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  ul {
+    display: flex;
+    gap: clamp(0.5rem, 3vw, 2rem);
+  }
+
+  nav a {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+    font-weight: 500;
+  }
+
+  @media (hover: hover) {
+    nav a:hover {
+      color: var(--color-accent);
+    }
+  }
+</style>

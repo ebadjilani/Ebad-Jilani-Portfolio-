@@ -1,29 +1,69 @@
 ---
-// The homepage appears once there is enough content, including a way to make
-// contact. Otherwise a placeholder shows: gaps are never filled with invention.
-import HomeView from '../components/sections/HomeView.astro';
-import Container from '../components/ui/Container.astro';
+// The whole website is this one page. It appears once there is enough content,
+// including a way to make contact. Gaps are never filled with invention.
+import About from '../components/sections/About.astro';
+import Contact from '../components/sections/Contact.astro';
+import Experience from '../components/sections/Experience.astro';
+import Header from '../components/sections/Header.astro';
+import Intro from '../components/sections/Intro.astro';
+import Services from '../components/sections/Services.astro';
+import Testimonials from '../components/sections/Testimonials.astro';
+import Work from '../components/sections/Work.astro';
 import Base from '../layouts/Base.astro';
-import { buildHome, isHomeReady } from '../lib/site/home.ts';
-import { loadSite } from '../lib/site/load.ts';
+import {
+  getAboutPage,
+  getExperience,
+  getHomePage,
+  getProjects,
+  getSiteSettings,
+  getTestimonials,
+} from '../lib/content/index.ts';
+import { buildPage, isReady } from '../lib/site/page.ts';
 import { personSchema, websiteSchema } from '../lib/site/schema.ts';
 
-const { content, routes } = await loadSite();
+const [settings, home, about, projects, experience, testimonials] =
+  await Promise.all([
+    getSiteSettings(),
+    getHomePage(),
+    getAboutPage(),
+    getProjects(),
+    getExperience(),
+    getTestimonials(),
+  ]);
+const content = {
+  settings,
+  home,
+  about,
+  projects,
+  experience,
+  testimonials,
+};
+const ready = isReady(content) ? content : undefined;
+const model = ready ? buildPage(ready) : undefined;
 const url = Astro.site?.href;
-const ready = isHomeReady(content) ? content : undefined;
-const model = ready ? buildHome(ready, { homePath: '/', routes }) : undefined;
 const schema = ready
   ? [personSchema(ready.settings, url), websiteSchema(ready.settings, url)]
   : [];
 ---
 
 {model ? (
-  <HomeView model={model} schema={schema} />
+  <Base {...model.meta} schema={schema}>
+    <Header slot="header" name={model.name} links={model.navigation} />
+    <Intro {...model.intro} title={model.title} links={model.contact.links} />
+    <Work projects={model.projects} />
+    {model.services.length > 0 && <Services services={model.services} />}
+    {model.about && <About {...model.about} />}
+    {model.experience.length > 0 && <Experience items={model.experience} />}
+    {model.testimonials.length > 0 && (
+      <Testimonials testimonials={model.testimonials} />
+    )}
+    <Contact slot="footer" {...model.contact} name={model.name} />
+  </Base>
 ) : (
   <Base title="Ebad Jilani" noindex>
-    <Container class="py-16">
-      <h1 class="text-title">Ebad Jilani</h1>
+    <div class="wrap py-16">
+      <h1 class="text-heading">Ebad Jilani</h1>
       <p class="text-lead text-muted mt-4">Portfolio in progress.</p>
-    </Container>
+    </div>
   </Base>
 )}

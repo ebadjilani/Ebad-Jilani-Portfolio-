@@ -1,16 +1,11 @@
 ---
-// The document shell. Slots: banner, header, default (main) and footer.
+// The document shell. Slots: header, default (main) and footer.
 import type { ComponentProps } from 'astro/types';
 import Fonts from '../components/seo/Fonts.astro';
 import Meta from '../components/seo/Meta.astro';
 import '../styles/global.css';
 
-type Props = ComponentProps<typeof Meta> & {
-  /** Extra attributes for <body>. */
-  bodyAttributes?: Record<string, string> | undefined;
-};
-
-const { bodyAttributes, ...meta } = Astro.props;
+type Props = ComponentProps<typeof Meta>;
 ---
 
 <!doctype html>
@@ -18,27 +13,20 @@ const { bodyAttributes, ...meta } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#090b0a" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <Meta {...meta} />
+    <Meta {...Astro.props} />
     <Fonts />
   </head>
-  <body {...bodyAttributes}>
-    <div class="atmosphere" aria-hidden="true">
-      <div class="grain"></div>
-    </div>
+  <body>
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <slot name="banner" />
     <slot name="header" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <slot name="footer" />
-    <script>
-      import '../animations/index.ts';
-    </script>
   </body>
 </html>
 
@@ -46,7 +34,7 @@ const { bodyAttributes, ...meta } = Astro.props;
   /* Off screen until it receives keyboard focus. */
   .skip-link {
     position: fixed;
-    z-index: calc(var(--layer-menu) + 1);
+    z-index: 20;
     top: 0.5rem;
     left: 0.5rem;
     padding: 0.75rem 1rem;

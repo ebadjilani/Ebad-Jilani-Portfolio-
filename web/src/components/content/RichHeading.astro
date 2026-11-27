@@ -1,12 +1,7 @@
 ---
-// A CMS "heading" becomes h3 and a "subheading" h4.
-import type { Props as BlockProps } from 'astro-portabletext/types';
-
-type Props = BlockProps<{ _type: string; style?: string }>;
-
-const Element = Astro.props.node.style === 'h3' ? 'h4' : 'h3';
+// Both CMS heading levels sit under a section heading.
 ---
 
-<Element class="text-card font-display mt-10">
+<h3 class="text-title">
   <slot />
-</Element>
+</h3>

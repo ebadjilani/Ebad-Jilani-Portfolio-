@@ -2,7 +2,6 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import process from 'node:process';
 import { contentGuard } from './integrations/content-guard.mjs';
-import { devOnlyRoutes } from './integrations/dev-only-routes.mjs';
 
 const latin: [string, ...string[]] = [
   'U+0000-00FF',
@@ -33,7 +32,7 @@ export default defineConfig({
   ...(process.env['PUBLIC_SITE_URL']
     ? { site: process.env['PUBLIC_SITE_URL'] }
     : {}),
-  integrations: [devOnlyRoutes(), contentGuard()],
+  integrations: [contentGuard()],
   env: {
     schema: {
       PUBLIC_SANITY_PROJECT_ID: envField.string({
@@ -64,25 +63,6 @@ export default defineConfig({
     },
   },
   fonts: [
-    {
-      provider: fontProviders.local(),
-      name: 'Newsreader',
-      cssVariable: '--font-newsreader',
-      fallbacks: ['serif'],
-      options: {
-        variants: [
-          {
-            src: [
-              '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2',
-            ],
-            weight: '200 800',
-            style: 'normal',
-            display: 'swap',
-            unicodeRange: latin,
-          },
-        ],
-      },
-    },
     {
       provider: fontProviders.local(),
       name: 'Inter',

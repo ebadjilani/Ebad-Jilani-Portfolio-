@@ -49,11 +49,10 @@ secret a `PUBLIC_` name.
 1. Deploy without the indexing variable.
 2. If the install fails on the pnpm version, check Vercel's current support for
    pnpm 12.
-3. Open `/`, `/work`, each project, `/about`, `/contact` and a missing address.
-4. Confirm `/dev/styleguide` returns not found.
-5. Send a test message to the published email address.
-6. Attach the domain and set `PUBLIC_SITE_URL`.
-7. When content is approved, set `PUBLIC_ALLOW_INDEXING=true`, redeploy, and
+3. Open `/` and a missing address. Follow each project and contact link.
+4. Send a test message to the published email address.
+5. Attach the domain and set `PUBLIC_SITE_URL`.
+6. When content is approved, set `PUBLIC_ALLOW_INDEXING=true`, redeploy, and
    check `/robots.txt` and `/sitemap.xml`.
 
 ## Rolling back

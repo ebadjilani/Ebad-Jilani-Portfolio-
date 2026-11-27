@@ -5,10 +5,8 @@ import { describe, it } from 'node:test';
 import { localFetcher } from '../../src/lib/content/local/fetcher.ts';
 import { projects } from '../../src/lib/content/local/data.ts';
 import { createContent } from '../../src/lib/content/source.ts';
-import { isHomeReady } from '../../src/lib/site/home.ts';
+import { isReady } from '../../src/lib/site/page.ts';
 import { approvedProjects } from '../../src/lib/site/inventory.ts';
-import { sitemapPaths } from '../../src/lib/site/sitemap.ts';
-import { buildCaseStudy, contents } from '../../src/lib/site/work.ts';
 import { rawProjectCard } from './fixtures.ts';
 
 const content = createContent(localFetcher);
@@ -23,7 +21,7 @@ describe('local content', () => {
     assert.equal(list.length, 6);
   });
 
-  it('validates every project and its case study', async () => {
+  it('validates every project and its details', async () => {
     for (const slug of approvedProjects) {
       const project = await content.getProjectBySlug(slug);
       assert.ok(project, slug);
@@ -72,7 +70,7 @@ describe('local content', () => {
     assert.equal(settings.contact.bookingUrl, undefined);
     assert.ok((await content.getAboutPage())?.biography.length);
     assert.ok(
-      isHomeReady({
+      isReady({
         settings,
         home,
         projects: list,
@@ -90,31 +88,5 @@ describe('approved projects only', () => {
   it('refuses any other project from any source', async () => {
     const other = createContent(async () => [rawProjectCard]);
     await assert.rejects(other.getProjects(), /not one of the approved/);
-  });
-});
-
-describe('case studies', () => {
-  it('say when a contribution is not published', async () => {
-    const list = await content.getProjects();
-    for (const slug of approvedProjects) {
-      const project = await content.getProjectBySlug(slug);
-      assert.ok(project);
-      const model = buildCaseStudy(project, list, ['/', '/work']);
-      assert.equal(model.contributionPending, slug !== 'accelerec');
-      assert.ok(model.next?.href.startsWith('/work/'));
-    }
-  });
-
-  it('offer contents only with four or more headings', async () => {
-    const project = await content.getProjectBySlug('accelerec');
-    assert.ok(project);
-    assert.equal(contents(project.story).length, 4);
-    assert.deepEqual(contents(project.story.slice(0, 3)), []);
-  });
-
-  it('list each page once in the sitemap', async () => {
-    const paths = sitemapPaths({ projects }, ['/', '/work']);
-    assert.equal(paths.length, 8);
-    assert.equal(new Set(paths).size, 8);
   });
 });

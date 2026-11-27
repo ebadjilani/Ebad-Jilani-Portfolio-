@@ -1,131 +1,78 @@
 /*
- * Design tokens for the dark system. See docs/decisions/0008.
+ * Design tokens for the single light page. See docs/decisions/0009.
  * `static` emits every variable, so component styles can use var().
  */
 @theme static {
   /* Colour: only these exist. */
   --color-*: initial;
 
-  /* Surfaces, darkest first. */
-  --color-deep: #050706;
-  --color-canvas: #090b0a;
-  --color-surface: #101412;
-  --color-raised: #171d19;
-  --color-alt: #1c2420;
+  --color-canvas: #ffffff;
+  --color-surface: #f4f4f1;
+  --color-ink: #121316;
 
-  /* Text. `subtle` is lighter than first suggested, to meet 4.5:1. */
-  --color-fg: #f4f3ee;
-  --color-muted: #a5ada7;
-  --color-subtle: #89948c;
+  --color-fg: #121316;
+  --color-muted: #50545b;
+  --color-rule: #dededa;
 
-  --color-accent: #b7f36b;
-  --color-accent-hover: #cbff8a;
-  --color-accent-active: #9fd955;
-  --color-accent-2: #64d6a5;
-  --color-on-accent: #0a1006;
+  --color-accent: #1f46d1;
+  --color-accent-hover: #16339c;
+  --color-on-accent: #ffffff;
 
-  --color-rule: rgb(255 255 255 / 10%);
-  --color-separator: rgb(255 255 255 / 6%);
-  /* Control outlines need 3:1. */
-  --color-border: #66716a;
+  /* Text on the dark contact band. */
+  --color-on-ink: #ffffff;
+  --color-on-ink-muted: #b6bac2;
 
-  --color-error: #ff9c8f;
-  --color-error-tint: #2b1613;
-  --color-disabled-bg: #1c2420;
-  --color-disabled-fg: #838d86;
-
-  /* Type families. Change --font-display to swap the heading font. */
+  /* One family keeps the page plain and fast. */
   --font-serif: initial;
-  --font-display: var(--font-newsreader, serif);
   --font-sans: var(--font-inter, sans-serif);
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
-  /* Type scale, fluid from 360px to 1280px and a step further for display. */
   --text-*: initial;
 
-  --text-display: clamp(2.875rem, 1.2rem + 7.4vw, 8rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.028em;
-  --text-display--font-weight: 360;
+  --text-hero: clamp(2.5rem, 1.45rem + 4.4vw, 4.75rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.035em;
 
-  --text-title: clamp(2.375rem, 1.5rem + 3.9vw, 5rem);
-  --text-title--line-height: 1.02;
-  --text-title--letter-spacing: -0.022em;
-  --text-title--font-weight: 380;
+  --text-heading: clamp(1.75rem, 1.45rem + 1.25vw, 2.5rem);
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: -0.025em;
 
-  --text-section: clamp(1.875rem, 1.4rem + 2.1vw, 3.25rem);
-  --text-section--line-height: 1.08;
-  --text-section--letter-spacing: -0.015em;
-  --text-section--font-weight: 400;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.3;
+  --text-title--letter-spacing: -0.012em;
 
-  --text-card: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem);
-  --text-card--line-height: 1.2;
-  --text-card--letter-spacing: -0.005em;
-  --text-card--font-weight: 440;
-
-  --text-lead: clamp(1.1875rem, 1.085rem + 0.45vw, 1.4375rem);
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
   --text-lead--line-height: 1.55;
 
-  --text-body: clamp(1.0625rem, 1.038rem + 0.109vw, 1.125rem);
+  --text-body: 1.0625rem;
   --text-body--line-height: 1.65;
 
   --text-small: 0.9375rem;
   --text-small--line-height: 1.55;
 
-  --text-data: 0.8125rem;
-  --text-data--line-height: 1.5;
-
-  /* Spacing uses a 4px base: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32. */
   --spacing: 0.25rem;
 
   --breakpoint-*: initial;
   --breakpoint-sm: 40rem;
   --breakpoint-lg: 64rem;
-  --breakpoint-xl: 80rem;
 
   --container-*: initial;
-  --container-page: 84rem;
-  --container-reading: 66ch;
+  --container-page: 76rem;
 
   --radius-*: initial;
-  --radius-base: 2px;
-  --radius-media: 6px;
+  --radius-base: 8px;
 
   --shadow-*: initial;
-
   --ease-*: initial;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
-  --default-transition-duration: 200ms;
-  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
 :root {
-  --duration-fast: 120ms;
-  --duration-base: 220ms;
-  --duration-reveal: 700ms;
-  --duration-transition: 600ms;
-
-  --space-section: clamp(4.5rem, 2.4rem + 8vw, 10rem);
+  --space-section: clamp(4rem, 2.5rem + 5vw, 7rem);
   --space-gutter: 1.25rem;
-
   --size-control: 2.75rem;
-  --size-control-lg: 3.25rem;
-  --size-icon: 1.25rem;
-
-  --layer-header: 10;
-  --layer-menu: 20;
 }
 
 @media (width >= 40rem) {
   :root {
     --space-gutter: 2rem;
-  }
-}
-
-@media (width >= 64rem) {
-  :root {
-    --space-gutter: 3rem;
   }
 }
