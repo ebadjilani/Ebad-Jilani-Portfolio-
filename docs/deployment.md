@@ -9,8 +9,7 @@ run against Vercel.
    and permission for each project.
 2. Choose a plan. Vercel's Hobby plan is for non-commercial use; a portfolio
    that invites paid work may need Pro or another host. Check the current terms.
-3. Merge `feature/dark-portfolio` into `main` after review.
-4. Create a **private** GitHub repository and push to it. Review
+3. Create a **private** GitHub repository and push to it. Review
    [content-inventory.md](content-inventory.md) before making it public.
 
 ## Project settings

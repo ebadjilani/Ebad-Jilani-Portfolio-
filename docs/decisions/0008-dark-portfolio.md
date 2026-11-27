@@ -1,7 +1,7 @@
 # 0008: Dark portfolio, local content and motion
 
 - Date: 2026-11-27
-- Status: Implemented on `feature/dark-portfolio`, awaiting review
+- Status: Accepted
 - Amends: decisions 0005 and 0007
 
 ## Colour and graphics

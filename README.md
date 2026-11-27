@@ -4,10 +4,10 @@ Personal portfolio website, replacing the current Carrd page.
 
 ## Status
 
-The dark portfolio is complete on `feature/dark-portfolio` and awaits review. It
-is not merged, pushed or deployed. Content comes from this repository because no
-Sanity project is connected. Search engines are refused until launch. Facts still
-needing confirmation are in [docs/open-questions.md](docs/open-questions.md).
+The dark portfolio is merged into `main`. It is not pushed or deployed. Content
+comes from this repository because no Sanity project is connected. Search engines
+are refused until launch. Facts still needing confirmation are in
+[docs/open-questions.md](docs/open-questions.md).
 
 ## Requirements
 
