@@ -1,7 +1,6 @@
 # 0011: New typefaces and stacked project cards
 
-Status: Built on `feature/stacked-projects`. Awaiting approval to merge into
-`main`. Amends decision 0010.
+Status: Accepted. Amends decision 0010.
 
 ## Decision
 
