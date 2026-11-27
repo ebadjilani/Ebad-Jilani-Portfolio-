@@ -42,9 +42,10 @@ describe('registered types', () => {
     .map((t) => t.name)
     .sort();
 
-  it('has exactly the seven approved documents and no blog', () => {
+  it('has exactly the approved documents', () => {
     assert.deepEqual(documents, [
       'aboutPage',
+      'blogArticle',
       'experience',
       'homePage',
       'project',
@@ -52,20 +53,25 @@ describe('registered types', () => {
       'skill',
       'testimonial',
     ]);
-    assert.ok(!schemaTypes.some((t) => /blog/i.test(t.name)));
   });
 });
 
 describe('project publishing', () => {
-  for (const field of ['roleConfirmed', 'permissionGranted']) {
-    it(`blocks publishing unless ${field} is true`, () => {
-      for (const value of [undefined, false, 'true']) {
-        const [verdict] = inspect('project', field).run(value);
-        assert.equal(typeof verdict, 'string');
-      }
-      assert.deepEqual(inspect('project', field).run(true), [true]);
-    });
-  }
+  it('blocks publishing without permission', () => {
+    const field = inspect('project', 'permissionGranted');
+    for (const value of [undefined, false, 'true']) {
+      assert.equal(typeof field.run(value)[0], 'string');
+    }
+    assert.deepEqual(field.run(true), [true]);
+  });
+
+  it('blocks a stated role until it is confirmed', () => {
+    const field = inspect('project', 'roleConfirmed');
+    const document = { myRole: 'Test role' };
+    assert.equal(typeof field.run(false, document)[0], 'string');
+    assert.deepEqual(field.run(true, document), [true]);
+    assert.deepEqual(field.run(false, {}), [true]);
+  });
 
   it('blocks a client name that is not approved', () => {
     const field = inspect('project', 'clientApproved');
@@ -99,12 +105,12 @@ describe('project publishing', () => {
       'shortDescription',
       'category',
       'coverImage',
-      'myRole',
     ]) {
       assert.ok(inspect('project', name).calls.includes('required'), name);
     }
     for (const name of [
       'fullDescription',
+      'myRole',
       'client',
       'industry',
       'technologies',

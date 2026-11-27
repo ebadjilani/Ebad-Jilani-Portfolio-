@@ -4,6 +4,8 @@ export const storySections = [
   { title: 'Overview', value: 'overview' },
   { title: 'Problem', value: 'problem' },
   { title: 'Context', value: 'context' },
+  { title: 'What the product offers', value: 'features' },
+  { title: 'Visual identity', value: 'identity' },
   { title: 'My contribution', value: 'contribution' },
   { title: 'Approach', value: 'approach' },
   { title: 'Technical implementation', value: 'implementation' },

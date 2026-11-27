@@ -1,10 +1,12 @@
 import { aboutPage } from './documents/aboutPage.ts';
+import { blogArticle } from './documents/blogArticle.ts';
 import { experience } from './documents/experience.ts';
 import { homePage } from './documents/homePage.ts';
 import { project } from './documents/project.ts';
 import { siteSettings } from './documents/siteSettings.ts';
 import { skill } from './documents/skill.ts';
 import { testimonial } from './documents/testimonial.ts';
+import { codeBlock } from './objects/codeBlock.ts';
 import { duration } from './objects/duration.ts';
 import { imageWithAlt } from './objects/imageWithAlt.ts';
 import { link } from './objects/link.ts';
@@ -31,7 +33,9 @@ export const schemaTypes = [
   experience,
   skill,
   testimonial,
+  blogArticle,
   seo,
+  codeBlock,
   link,
   imageWithAlt,
   richText,

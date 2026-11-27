@@ -31,6 +31,8 @@ const projectCard = /* groq */ `
   shortDescription,
   category,
   coverImage ${image},
+  mobileImage ${image},
+  accent,
   client,
   clientApproved,
   industry,
@@ -41,6 +43,7 @@ const projectCard = /* groq */ `
   visibility,
   roleConfirmed,
   permissionGranted,
+  liveUrl,
   "hasCaseStudy": count(story) > 0
 `;
 
@@ -106,7 +109,6 @@ export const projectBySlugQuery = defineQuery(`
       after ${image}
     },
     "relatedProjects": relatedProjects[]->${projectReference},
-    liveUrl,
     urlCheckedOn,
     agencyCredit,
     seo ${seo}
@@ -154,5 +156,23 @@ export const testimonialsQuery = defineQuery(`
     "project": project->${projectReference},
     receivedOn,
     permissionGranted
+  }
+`);
+
+export const postsQuery = defineQuery(`
+  *[_type == "blogArticle"] | order(publishedAt desc){
+    _id,
+    title,
+    "slug": slug.current,
+    excerpt,
+    coverImage ${image},
+    body,
+    author,
+    publishedAt,
+    updatedAt,
+    categories,
+    tags,
+    "relatedProjects": relatedProjects[]->${projectReference},
+    seo ${seo}
   }
 `);

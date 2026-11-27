@@ -58,7 +58,7 @@ export type StoryResults = {
 
 export type StoryText = {
   _type: "storyText";
-  section?: "overview" | "problem" | "context" | "contribution" | "approach" | "implementation" | "challenge" | "solution" | "lesson";
+  section?: "overview" | "problem" | "context" | "features" | "identity" | "contribution" | "approach" | "implementation" | "challenge" | "solution" | "lesson";
   heading?: string;
   body?: RichText;
 };
@@ -142,11 +142,64 @@ export type Link = {
   href?: string;
 };
 
+export type CodeBlock = {
+  _type: "codeBlock";
+  language?: string;
+  code?: string;
+};
+
 export type Seo = {
   _type: "seo";
   title?: string;
   description?: string;
   image?: ImageWithAlt;
+};
+
+export type BlogArticle = {
+  _id: string;
+  _type: "blogArticle";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  excerpt?: string;
+  coverImage?: ImageWithAlt;
+  body?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h2" | "h3";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  } | {
+    _key: string;
+  } & CodeBlock>;
+  author?: string;
+  publishedAt?: string;
+  updatedAt?: string;
+  categories?: Array<string>;
+  tags?: Array<string>;
+  relatedProjects?: Array<{
+    _key: string;
+  } & ProjectReference>;
+  seo?: Seo;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
 };
 
 export type Testimonial = {
@@ -222,8 +275,10 @@ export type Project = {
   slug?: Slug;
   shortDescription?: string;
   fullDescription?: RichText;
-  category?: "saas" | "business-website" | "corporate" | "hospitality" | "other";
+  category?: "saas" | "events" | "publishing" | "home-services" | "business-website" | "corporate" | "hospitality" | "other";
   coverImage?: ImageWithAlt;
+  mobileImage?: ImageWithAlt;
+  accent?: string;
   client?: string;
   clientApproved?: boolean;
   industry?: string;
@@ -257,12 +312,6 @@ export type Project = {
   roleConfirmed?: boolean;
   permissionGranted?: boolean;
   seo?: Seo;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
 };
 
 export type AboutPage = {
@@ -476,7 +525,7 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type AllSanitySchemaTypes = StoryComparison | StoryAnnotatedImage | StoryGallery | StoryImage | StoryResults | StoryText | Principle | ProjectReference | Service | Duration | SocialLink | RichText | SanityImageAssetReference | ImageWithAlt | Link | Seo | Testimonial | Skill | SkillReference | Experience | Project | Slug | AboutPage | HomePage | SanityFileAssetReference | SiteSettings | SanityImageCrop | SanityImageHotspot | SanityReleaseMetadata | SystemRelease | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
+export type AllSanitySchemaTypes = StoryComparison | StoryAnnotatedImage | StoryGallery | StoryImage | StoryResults | StoryText | Principle | ProjectReference | Service | Duration | SocialLink | RichText | SanityImageAssetReference | ImageWithAlt | Link | CodeBlock | Seo | BlogArticle | Slug | Testimonial | Skill | SkillReference | Experience | Project | AboutPage | HomePage | SanityFileAssetReference | SiteSettings | SanityImageCrop | SanityImageHotspot | SanityReleaseMetadata | SystemRelease | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: siteSettingsQuery
@@ -643,13 +692,13 @@ export type AboutPageQueryResult = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: projectsQuery
-// Query: *[_type == "project" && visibility != "hidden"]    | order(coalesce(order, 999999) asc, title asc){  _id,  title,  "slug": slug.current,  shortDescription,  category,  coverImage {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},  client,  clientApproved,  industry,  myRole,  duration{startDate, endDate, ongoing, note},  featured,  order,  visibility,  roleConfirmed,  permissionGranted,  "hasCaseStudy": count(story) > 0}
+// Query: *[_type == "project" && visibility != "hidden"]    | order(coalesce(order, 999999) asc, title asc){  _id,  title,  "slug": slug.current,  shortDescription,  category,  coverImage {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},  mobileImage {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},  accent,  client,  clientApproved,  industry,  myRole,  duration{startDate, endDate, ongoing, note},  featured,  order,  visibility,  roleConfirmed,  permissionGranted,  liveUrl,  "hasCaseStudy": count(story) > 0}
 export type ProjectsQueryResult = Array<{
   _id: string;
   title: string | null;
   slug: string | null;
   shortDescription: string | null;
-  category: "business-website" | "corporate" | "hospitality" | "other" | "saas" | null;
+  category: "business-website" | "corporate" | "events" | "home-services" | "hospitality" | "other" | "publishing" | "saas" | null;
   coverImage: {
     assetId: string | null;
     dimensions: {
@@ -663,6 +712,20 @@ export type ProjectsQueryResult = Array<{
     caption: string | null;
     capturedOn: string | null;
   } | null;
+  mobileImage: {
+    assetId: string | null;
+    dimensions: {
+      width: number | null;
+      height: number | null;
+    } | null;
+    lqip: string | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
+    caption: string | null;
+    capturedOn: string | null;
+  } | null;
+  accent: string | null;
   client: string | null;
   clientApproved: boolean | null;
   industry: string | null;
@@ -678,18 +741,19 @@ export type ProjectsQueryResult = Array<{
   visibility: "hidden" | "listed" | null;
   roleConfirmed: boolean | null;
   permissionGranted: boolean | null;
+  liveUrl: string | null;
   hasCaseStudy: boolean | null;
 }>;
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: projectBySlugQuery
-// Query: *[_type == "project" && slug.current == $slug && visibility != "hidden"][0]{      _id,  title,  "slug": slug.current,  shortDescription,  category,  coverImage {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},  client,  clientApproved,  industry,  myRole,  duration{startDate, endDate, ongoing, note},  featured,  order,  visibility,  roleConfirmed,  permissionGranted,  "hasCaseStudy": count(story) > 0,    fullDescription,    technologies[]->{name, category},    story[]{      _key,      _type,      section,      heading,      body,      entries[]{statement, basis, confirmed},      image {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},      images[] {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},      notes[]{text},      before {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},      after {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn}    },    "relatedProjects": relatedProjects[]->{  title,  "slug": slug.current,  visibility},    liveUrl,    urlCheckedOn,    agencyCredit,    seo {title, description, image {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn}}  }
+// Query: *[_type == "project" && slug.current == $slug && visibility != "hidden"][0]{      _id,  title,  "slug": slug.current,  shortDescription,  category,  coverImage {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},  mobileImage {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},  accent,  client,  clientApproved,  industry,  myRole,  duration{startDate, endDate, ongoing, note},  featured,  order,  visibility,  roleConfirmed,  permissionGranted,  liveUrl,  "hasCaseStudy": count(story) > 0,    fullDescription,    technologies[]->{name, category},    story[]{      _key,      _type,      section,      heading,      body,      entries[]{statement, basis, confirmed},      image {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},      images[] {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},      notes[]{text},      before {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},      after {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn}    },    "relatedProjects": relatedProjects[]->{  title,  "slug": slug.current,  visibility},    urlCheckedOn,    agencyCredit,    seo {title, description, image {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn}}  }
 export type ProjectBySlugQueryResult = {
   _id: string;
   title: string | null;
   slug: string | null;
   shortDescription: string | null;
-  category: "business-website" | "corporate" | "hospitality" | "other" | "saas" | null;
+  category: "business-website" | "corporate" | "events" | "home-services" | "hospitality" | "other" | "publishing" | "saas" | null;
   coverImage: {
     assetId: string | null;
     dimensions: {
@@ -703,6 +767,20 @@ export type ProjectBySlugQueryResult = {
     caption: string | null;
     capturedOn: string | null;
   } | null;
+  mobileImage: {
+    assetId: string | null;
+    dimensions: {
+      width: number | null;
+      height: number | null;
+    } | null;
+    lqip: string | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
+    caption: string | null;
+    capturedOn: string | null;
+  } | null;
+  accent: string | null;
   client: string | null;
   clientApproved: boolean | null;
   industry: string | null;
@@ -718,6 +796,7 @@ export type ProjectBySlugQueryResult = {
   visibility: "hidden" | "listed" | null;
   roleConfirmed: boolean | null;
   permissionGranted: boolean | null;
+  liveUrl: string | null;
   hasCaseStudy: boolean | null;
   fullDescription: RichText | null;
   technologies: Array<{
@@ -853,7 +932,7 @@ export type ProjectBySlugQueryResult = {
   } | {
     _key: string;
     _type: "storyText";
-    section: "approach" | "challenge" | "context" | "contribution" | "implementation" | "lesson" | "overview" | "problem" | "solution" | null;
+    section: "approach" | "challenge" | "context" | "contribution" | "features" | "identity" | "implementation" | "lesson" | "overview" | "problem" | "solution" | null;
     heading: string | null;
     body: RichText | null;
     entries: null;
@@ -868,7 +947,6 @@ export type ProjectBySlugQueryResult = {
     slug: string | null;
     visibility: "hidden" | "listed" | null;
   }> | null;
-  liveUrl: string | null;
   urlCheckedOn: string | null;
   agencyCredit: string | null;
   seo: {
@@ -959,17 +1037,88 @@ export type TestimonialsQueryResult = Array<{
   permissionGranted: boolean | null;
 }>;
 
+// Source: ../web/src/lib/sanity/queries.ts
+// Variable: postsQuery
+// Query: *[_type == "blogArticle"] | order(publishedAt desc){    _id,    title,    "slug": slug.current,    excerpt,    coverImage {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn},    body,    author,    publishedAt,    updatedAt,    categories,    tags,    "relatedProjects": relatedProjects[]->{  title,  "slug": slug.current,  visibility},    seo {title, description, image {  "assetId": asset->_id,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": asset->metadata.lqip,  crop,  hotspot,  alt,  caption,  capturedOn}}  }
+export type PostsQueryResult = Array<{
+  _id: string;
+  title: string | null;
+  slug: string | null;
+  excerpt: string | null;
+  coverImage: {
+    assetId: string | null;
+    dimensions: {
+      width: number | null;
+      height: number | null;
+    } | null;
+    lqip: string | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
+    caption: string | null;
+    capturedOn: string | null;
+  } | null;
+  body: Array<{
+    _key: string;
+  } & CodeBlock | {
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "h2" | "h3" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }> | null;
+  author: string | null;
+  publishedAt: string | null;
+  updatedAt: string | null;
+  categories: Array<string> | null;
+  tags: Array<string> | null;
+  relatedProjects: Array<{
+    title: string | null;
+    slug: string | null;
+    visibility: "hidden" | "listed" | null;
+  }> | null;
+  seo: {
+    title: string | null;
+    description: string | null;
+    image: {
+      assetId: string | null;
+      dimensions: {
+        width: number | null;
+        height: number | null;
+      } | null;
+      lqip: string | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: string | null;
+      caption: string | null;
+      capturedOn: string | null;
+    } | null;
+  } | null;
+}>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
     "\n  *[_id == \"siteSettings\"][0]{\n    _id,\n    title,\n    description,\n    wordmark{text, logo {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}},\n    professionalTitle,\n    socialLinks[]{platform, url},\n    contact{email, bookingUrl, location, availability},\n    defaultSeo {title, description, image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}},\n    cta{primary {label, href}, contact {label, href}},\n    \"cvUrl\": cvFile.asset->url\n  }\n": | SiteSettingsQueryResult;
     "\n  *[_id == \"homePage\"][0]{\n    _id,\n    headline,\n    intro,\n    services[]{\n      title,\n      summary,\n      \"relatedProjects\": relatedProjects[]->{\n  title,\n  \"slug\": slug.current,\n  visibility\n}\n    }\n  }\n": | HomePageQueryResult;
     "\n  *[_id == \"aboutPage\"][0]{\n    _id,\n    introduction,\n    portrait {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n    biography,\n    principles[]{title, text}\n  }\n": | AboutPageQueryResult;
-    "\n  *[_type == \"project\" && visibility != \"hidden\"]\n    | order(coalesce(order, 999999) asc, title asc){\n  _id,\n  title,\n  \"slug\": slug.current,\n  shortDescription,\n  category,\n  coverImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  client,\n  clientApproved,\n  industry,\n  myRole,\n  duration{startDate, endDate, ongoing, note},\n  featured,\n  order,\n  visibility,\n  roleConfirmed,\n  permissionGranted,\n  \"hasCaseStudy\": count(story) > 0\n}\n": | ProjectsQueryResult;
-    "\n  *[_type == \"project\" && slug.current == $slug && visibility != \"hidden\"][0]{\n    \n  _id,\n  title,\n  \"slug\": slug.current,\n  shortDescription,\n  category,\n  coverImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  client,\n  clientApproved,\n  industry,\n  myRole,\n  duration{startDate, endDate, ongoing, note},\n  featured,\n  order,\n  visibility,\n  roleConfirmed,\n  permissionGranted,\n  \"hasCaseStudy\": count(story) > 0\n,\n    fullDescription,\n    technologies[]->{name, category},\n    story[]{\n      _key,\n      _type,\n      section,\n      heading,\n      body,\n      entries[]{statement, basis, confirmed},\n      image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n      images[] {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n      notes[]{text},\n      before {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n      after {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}\n    },\n    \"relatedProjects\": relatedProjects[]->{\n  title,\n  \"slug\": slug.current,\n  visibility\n},\n    liveUrl,\n    urlCheckedOn,\n    agencyCredit,\n    seo {title, description, image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}}\n  }\n": | ProjectBySlugQueryResult;
+    "\n  *[_type == \"project\" && visibility != \"hidden\"]\n    | order(coalesce(order, 999999) asc, title asc){\n  _id,\n  title,\n  \"slug\": slug.current,\n  shortDescription,\n  category,\n  coverImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  mobileImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  accent,\n  client,\n  clientApproved,\n  industry,\n  myRole,\n  duration{startDate, endDate, ongoing, note},\n  featured,\n  order,\n  visibility,\n  roleConfirmed,\n  permissionGranted,\n  liveUrl,\n  \"hasCaseStudy\": count(story) > 0\n}\n": | ProjectsQueryResult;
+    "\n  *[_type == \"project\" && slug.current == $slug && visibility != \"hidden\"][0]{\n    \n  _id,\n  title,\n  \"slug\": slug.current,\n  shortDescription,\n  category,\n  coverImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  mobileImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  accent,\n  client,\n  clientApproved,\n  industry,\n  myRole,\n  duration{startDate, endDate, ongoing, note},\n  featured,\n  order,\n  visibility,\n  roleConfirmed,\n  permissionGranted,\n  liveUrl,\n  \"hasCaseStudy\": count(story) > 0\n,\n    fullDescription,\n    technologies[]->{name, category},\n    story[]{\n      _key,\n      _type,\n      section,\n      heading,\n      body,\n      entries[]{statement, basis, confirmed},\n      image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n      images[] {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n      notes[]{text},\n      before {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n      after {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}\n    },\n    \"relatedProjects\": relatedProjects[]->{\n  title,\n  \"slug\": slug.current,\n  visibility\n},\n    urlCheckedOn,\n    agencyCredit,\n    seo {title, description, image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}}\n  }\n": | ProjectBySlugQueryResult;
     "\n  *[_type == \"experience\"]\n    | order(coalesce(order, 999999) asc, startDate desc){\n      _id,\n      company,\n      position,\n      employmentType,\n      startDate,\n      endDate,\n      current,\n      description,\n      responsibilities,\n      technologies[]->{name, category},\n      location,\n      \"projects\": projects[]->{\n  title,\n  \"slug\": slug.current,\n  visibility\n},\n      confirmed\n    }\n": | ExperienceQueryResult;
     "\n  *[_type == \"skill\"] | order(coalesce(order, 999999) asc, name asc){\n    _id,\n    name,\n    category,\n    description,\n    showInExpertise,\n    confirmed\n  }\n": | SkillsQueryResult;
     "\n  *[_type == \"testimonial\"] | order(coalesce(order, 999999) asc){\n    _id,\n    clientName,\n    position,\n    company,\n    quote,\n    image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n    \"project\": project->{\n  title,\n  \"slug\": slug.current,\n  visibility\n},\n    receivedOn,\n    permissionGranted\n  }\n": | TestimonialsQueryResult;
+    "\n  *[_type == \"blogArticle\"] | order(publishedAt desc){\n    _id,\n    title,\n    \"slug\": slug.current,\n    excerpt,\n    coverImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n    body,\n    author,\n    publishedAt,\n    updatedAt,\n    categories,\n    tags,\n    \"relatedProjects\": relatedProjects[]->{\n  title,\n  \"slug\": slug.current,\n  visibility\n},\n    seo {title, description, image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}}\n  }\n": | PostsQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

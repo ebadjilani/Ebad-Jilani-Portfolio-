@@ -1,14 +1,19 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import {
   clientApproval,
+  hexColour,
   httpsUrl,
   mustBeTrue,
   notSelfRelated,
   projectSlug,
+  roleConfirmation,
 } from '../validation/rules.ts';
 
 export const projectCategories = [
   { title: 'SaaS', value: 'saas' },
+  { title: 'Events', value: 'events' },
+  { title: 'Publishing services', value: 'publishing' },
+  { title: 'Home services', value: 'home-services' },
   { title: 'Business website', value: 'business-website' },
   { title: 'Corporate', value: 'corporate' },
   { title: 'Hospitality', value: 'hospitality' },
@@ -55,6 +60,18 @@ export const project = defineType({
       validation: (rule) => rule.required().assetRequired(),
     }),
     defineField({
+      name: 'mobileImage',
+      title: 'Phone screenshot',
+      type: 'imageWithAlt',
+    }),
+    defineField({
+      name: 'accent',
+      title: 'Accent colour',
+      type: 'string',
+      description: "From the project's own identity, such as #1db067",
+      validation: (rule) => rule.custom(hexColour),
+    }),
+    defineField({
       name: 'client',
       type: 'string',
       description: 'Enter only a name you may publish.',
@@ -74,7 +91,7 @@ export const project = defineType({
       name: 'myRole',
       title: 'My role',
       type: 'string',
-      validation: (rule) => rule.required(),
+      description: 'Leave empty until you can state it accurately.',
     }),
     defineField({
       name: 'technologies',
@@ -149,7 +166,9 @@ export const project = defineType({
       type: 'boolean',
       initialValue: false,
       validation: (rule) =>
-        rule.custom(mustBeTrue('Confirm your role before publishing.')),
+        rule.custom((value, context) =>
+          roleConfirmation(context.document?.['myRole'], value),
+        ),
     }),
     defineField({
       name: 'permissionGranted',

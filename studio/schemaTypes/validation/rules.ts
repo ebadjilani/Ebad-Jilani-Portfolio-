@@ -98,3 +98,17 @@ export function altWhenImageChosen(
   if (!value?.asset) return true;
   return Boolean(value.alt?.trim()) || 'Describe the image in the alt text.';
 }
+
+/** A stated role must be confirmed. No role needs no confirmation. */
+export function roleConfirmation(role: unknown, confirmed: unknown): Verdict {
+  const stated = typeof role === 'string' && role.trim() !== '';
+  return !stated || confirmed === true || 'Confirm your role or remove it.';
+}
+
+export function hexColour(value: unknown): Verdict {
+  if (value === undefined || value === '') return true;
+  return (
+    (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) ||
+    'Use a six-digit hex colour.'
+  );
+}
