@@ -65,16 +65,16 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Instrument Sans',
-      cssVariable: '--font-instrument-sans',
+      name: 'Plus Jakarta Sans',
+      cssVariable: '--font-plus-jakarta',
       fallbacks: ['sans-serif'],
       options: {
         variants: [
           {
             src: [
-              '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2',
+              '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2',
             ],
-            weight: '400 700',
+            weight: '200 800',
             style: 'normal',
             display: 'swap',
             unicodeRange: latin,
@@ -84,16 +84,16 @@ export default defineConfig({
     },
     {
       provider: fontProviders.local(),
-      name: 'Instrument Serif',
-      cssVariable: '--font-instrument-serif',
+      name: 'Playfair Display',
+      cssVariable: '--font-playfair',
       fallbacks: ['serif'],
       options: {
         variants: [
           {
             src: [
-              '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2',
+              '@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2',
             ],
-            weight: '400',
+            weight: '400 900',
             style: 'italic',
             display: 'swap',
             unicodeRange: latin,

@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { offsetInList, restingTop } from './stack.ts';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 
@@ -108,41 +109,53 @@ function revealBlocks() {
   });
 }
 
-/** A project stage opens like a curtain; its screenshots drift inside it. */
-function revealImage(stage: HTMLElement) {
-  if (isBelow(stage)) {
-    gsap.from(stage, {
-      clipPath: 'inset(14% 8% 14% 8% round 24px)',
-      autoAlpha: 0,
-      duration: 1.2,
-      ease: 'power3.out',
-      // The phone overlaps the lower edge, so the clip must not remain.
-      clearProps: 'clipPath',
-      scrollTrigger: { trigger: stage, start: 'top 85%', once: true },
+/** Where the stylesheet stacks the cards. */
+const stacking =
+  '(min-width: 64rem) and (min-height: 36rem), (max-width: 63.99rem) and (min-height: 44rem)';
+
+/** Holds each card in place while the next ones slide over it. */
+function pinProjects() {
+  const list = document.querySelector('[data-stack]');
+  if (!list) return;
+  for (const card of all('[data-stack] > li').slice(0, -1)) {
+    // A wrapper inside the list item is pinned, so the list keeps its shape.
+    const holder = card.querySelector('[data-pin]');
+    ScrollTrigger.create({
+      trigger: card,
+      start: () => `top ${restingTop(card)}px`,
+      endTrigger: list,
+      // Released together with the list, as a sticky element would be.
+      end: () => `bottom ${restingTop(card) + card.offsetHeight}px`,
+      pin: holder,
+      pinSpacing: false,
+      invalidateOnRefresh: true,
     });
   }
-  const scrub = {
-    trigger: stage,
-    start: 'top bottom',
-    end: 'bottom top',
-    scrub: true,
-  };
-  const pan = stage.querySelector('[data-parallax]');
-  if (pan) {
-    gsap.fromTo(
-      pan,
-      { yPercent: -3, scale: 1.08 },
-      { yPercent: 3, scale: 1.08, ease: 'none', scrollTrigger: scrub },
-    );
-  }
-  const phone = stage.querySelector('[data-float]');
-  if (phone) {
-    gsap.fromTo(
-      phone,
-      { y: 44 },
-      { y: -28, ease: 'none', scrollTrigger: { ...scrub } },
-    );
-  }
+}
+
+/** A covered card settles back as the next one arrives. */
+function recedeProjects() {
+  const list = document.querySelector('[data-stack]');
+  if (!list) return;
+  const cards = all('[data-stack] > li');
+  cards.forEach((card, index) => {
+    const next = cards[index + 1];
+    const sheet = card.querySelector('[data-card]');
+    if (!next || !sheet) return;
+    gsap.to(sheet, {
+      // Earlier cards end up furthest back.
+      scale: 1 - Math.min(cards.length - 1 - index, 4) * 0.018,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: list,
+        start: () => `top+=${offsetInList(cards, index + 1)} bottom`,
+        end: () =>
+          `top+=${offsetInList(cards, index + 1)} ${restingTop(next)}px`,
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    });
+  });
 }
 
 /** The statement darkens word by word as it is scrolled through. */
@@ -200,16 +213,18 @@ export async function start() {
   // Line breaks depend on the final fonts.
   await document.fonts.ready;
 
-  gsap
-    .matchMedia()
-    .add(
-      '(prefers-reduced-motion: no-preference) and (min-width: 64rem) and (pointer: fine)',
-      () => smoothScrolling(),
-    );
+  const media = gsap.matchMedia();
+  const mouse =
+    '(prefers-reduced-motion: no-preference) and (min-width: 64rem) and (pointer: fine)';
+  media.add(mouse, () => smoothScrolling());
+  // Added after the smoother, which makes sticky positioning ineffective.
+  media.add(`${mouse} and (min-height: 36rem)`, () => pinProjects());
 
   const steps = [
     parallax,
-    ...all('[data-image]').map((stage) => () => revealImage(stage)),
+    () => {
+      if (window.matchMedia(stacking).matches) recedeProjects();
+    },
     revealBlocks,
     ...all('[data-lines]')
       .filter(isBelow)

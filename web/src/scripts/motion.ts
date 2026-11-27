@@ -4,6 +4,30 @@
  * Phones fetch it on the first touch, scroll or key press, so it cannot slow
  * the first screen.
  */
+import { offsetInList, restingTop } from './stack.ts';
+
+/**
+ * Keyboard focus can land on a card that later ones cover. Scrolls back to the
+ * point where that card is on top.
+ */
+function uncoverFocusedProject() {
+  const list = document.querySelector<HTMLElement>('[data-stack]');
+  const content = document.querySelector('#smooth-content');
+  if (!list || !content) return;
+  list.addEventListener('focusin', (event) => {
+    const target = event.target as HTMLElement;
+    const card = target.closest('li');
+    if (!card || !target.matches(':focus-visible')) return;
+    const cards = Array.from(list.children) as HTMLElement[];
+    // Relative to the content, so smooth scrolling does not disturb it.
+    const start =
+      list.getBoundingClientRect().top - content.getBoundingClientRect().top;
+    const top =
+      start + offsetInList(cards, cards.indexOf(card)) - restingTop(card);
+    // After the browser's and the smoother's own focus scrolling.
+    setTimeout(() => window.scrollTo({ top, behavior: 'instant' }), 60);
+  });
+}
 
 /** Marks the navigation link for the section in the middle of the screen. */
 function trackSections() {
@@ -58,5 +82,6 @@ function loadEffects() {
 // The page without sections to move through (such as "not found") skips this.
 if (document.querySelector('#top')) {
   trackSections();
+  uncoverFocusedProject();
   loadEffects();
 }

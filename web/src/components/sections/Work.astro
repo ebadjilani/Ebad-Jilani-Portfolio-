@@ -1,6 +1,7 @@
 ---
-// Every project as an editorial spread, alternating sides. The screenshot sits
-// on a lit stage; the whole spread links to the live website.
+// Every project as a large card. While scrolling, each card slides up and rests
+// over the one before it. Without room, or with reduced motion, they are a
+// plain list. A whole card links to the live website.
 import type { PageModel } from '../../lib/site/page.ts';
 import Picture from '../content/Picture.astro';
 import Icon from '../ui/Icon.astro';
@@ -22,46 +23,50 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
       title="Selected *work*"
       text="Websites and products across several kinds of business. Each one opens its live site."
     />
-    <ol class="list">
+    <ol class="stack" data-stack>
       {projects.map((project, index) => (
-        <li class="project">
-          <div class="stage" data-image>
-            <div class="screen">
-              <div class="pan" data-parallax>
-                <Picture
-                  image={project.image}
-                  sizes="(min-width: 80rem) 43rem, (min-width: 64rem) 52vw, 88vw"
-                  class="shot"
-                />
+        <li class="project" style={`--i: ${String(index)}`}>
+          {/* Pinning moves this wrapper; scaling moves the card inside. */}
+          <div data-pin>
+            <div class="card" data-card>
+              <div class="copy">
+                <p class="number" aria-hidden="true">
+                  {number(index)}
+                  <span>/ {number(projects.length - 1)}</span>
+                </p>
+                <h3 class="text-title">{project.title}</h3>
+                {project.industry && <p class="industry">{project.industry}</p>}
+                <p class="summary">{project.summary}</p>
+                {project.role && <p class="role">Role: {project.role}</p>}
+                {project.link && (
+                  <a
+                    class="visit"
+                    href={project.link.href}
+                    rel="external noopener noreferrer"
+                  >
+                    <span>{project.link.label}</span>
+                    <span class="sr-only"> ({project.title} website)</span>
+                    <span class="round">
+                      <Icon name="arrow" />
+                    </span>
+                  </a>
+                )}
+              </div>
+              <div class="stage">
+                <div class="screen">
+                  <Picture
+                    image={project.image}
+                    sizes="(min-width: 80rem) 44rem, (min-width: 64rem) 55vw, 88vw"
+                    class="shot"
+                  />
+                </div>
+                {project.phone && (
+                  <div class="phone">
+                    <Picture image={project.phone} sizes="10rem" class="shot" />
+                  </div>
+                )}
               </div>
             </div>
-            {project.phone && (
-              <div class="phone" data-float>
-                <Picture image={project.phone} sizes="10rem" class="shot" />
-              </div>
-            )}
-          </div>
-          <div class="copy" data-reveal>
-            <p class="number" aria-hidden="true">
-              {number(index)}
-            </p>
-            <h3 class="text-title">{project.title}</h3>
-            {project.industry && <p class="industry">{project.industry}</p>}
-            <p class="summary">{project.summary}</p>
-            {project.role && <p class="role">Role: {project.role}</p>}
-            {project.link && (
-              <a
-                class="visit"
-                href={project.link.href}
-                rel="external noopener noreferrer"
-              >
-                <span>{project.link.label}</span>
-                <span class="sr-only"> ({project.title} website)</span>
-                <span class="round">
-                  <Icon name="arrow" />
-                </span>
-              </a>
-            )}
           </div>
         </li>
       ))}
@@ -74,27 +79,42 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     padding-block: calc(var(--space-section) * 0.6) var(--space-section);
   }
 
-  .list {
-    display: grid;
-    gap: clamp(4.5rem, 2rem + 8vw, 9rem);
-    margin-top: clamp(3rem, 2rem + 3vw, 5rem);
+  .stack {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
   }
 
   .project {
+    /* Each card rests a little lower, leaving the earlier edges in view. */
+    --step: 0.5rem;
+    --rest: calc(5.25rem + var(--i) * var(--step));
     position: relative;
-    display: grid;
-    gap: 1.75rem;
-    align-items: center;
+    scroll-margin-top: var(--rest);
+  }
+
+  .project + .project {
+    margin-top: 2rem;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-large);
+    background-color: var(--color-paper);
+    box-shadow: 0 -12px 40px -24px rgb(86 44 30 / 40%);
+    transform-origin: center top;
   }
 
   .stage {
     position: relative;
-    padding: clamp(1rem, 0.25rem + 3.2vw, 3rem);
-    border-radius: var(--radius-large);
+    order: -1;
+    padding: clamp(0.75rem, 0.25rem + 2vw, 2rem);
     background:
       radial-gradient(
         80% 70% at 80% 100%,
-        color-mix(in srgb, var(--color-peach) 55%, transparent),
+        color-mix(in srgb, var(--color-peach) 60%, transparent),
         transparent 75%
       ),
       var(--color-surface);
@@ -104,10 +124,10 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     background:
       radial-gradient(
         80% 70% at 15% 0%,
-        color-mix(in srgb, var(--color-peach) 50%, transparent),
+        color-mix(in srgb, var(--color-peach) 55%, transparent),
         transparent 75%
       ),
-      var(--color-surface);
+      var(--color-blush);
   }
 
   .screen {
@@ -118,13 +138,9 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     aspect-ratio: 16 / 10;
   }
 
-  .pan,
-  .pan :global(.shot) {
+  .screen :global(.shot) {
     width: 100%;
     height: 100%;
-  }
-
-  .pan :global(.shot) {
     object-fit: cover;
     object-position: top center;
     transition: scale 900ms var(--ease-settle);
@@ -132,10 +148,11 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 
   .phone {
     position: absolute;
-    right: clamp(0.5rem, 2vw, 1.75rem);
-    bottom: -1.5rem;
+    right: 1rem;
+    bottom: 1rem;
     display: none;
-    width: 19%;
+    width: 17%;
+    max-width: 9rem;
     overflow: hidden;
     border: 4px solid var(--color-ink);
     border-radius: var(--radius-large);
@@ -153,36 +170,46 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    padding: 1.25rem clamp(1.25rem, 0.5rem + 2.5vw, 3rem) 1.5rem;
   }
 
   .number {
-    margin-bottom: 1rem;
-    padding-top: 0.25rem;
     color: var(--color-accent-ink);
     font-family: var(--font-serif);
     font-size: var(--text-lead);
     font-style: italic;
   }
 
+  .number span {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  h3 {
+    margin-top: 0.5rem;
+  }
+
   .industry {
     margin-top: 0.25rem;
     color: var(--color-accent-ink);
     font-family: var(--font-serif);
-    font-size: 1.375rem;
+    font-size: 1.1875rem;
     font-style: italic;
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
   .summary {
     max-width: 44ch;
-    margin-top: 1rem;
+    margin-top: 0.75rem;
     color: var(--color-muted);
+    font-size: var(--text-small);
+    line-height: 1.65;
   }
 
   .role {
-    margin-top: 0.75rem;
+    margin-top: 0.5rem;
     font-size: var(--text-small);
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .visit {
@@ -190,9 +217,9 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     align-items: center;
     gap: 0.875rem;
     min-height: var(--size-control);
-    margin-top: 1.5rem;
+    margin-top: 1rem;
     font-size: var(--text-small);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .round {
@@ -202,14 +229,14 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     place-items: center;
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-pill);
-    background-color: var(--color-paper);
+    background-color: var(--color-canvas);
     transition:
       background-color 250ms,
       color 250ms,
       rotate 400ms var(--ease-settle);
   }
 
-  /* The link covers its whole spread. */
+  /* The link covers its whole card. */
   .visit::after {
     position: absolute;
     z-index: 1;
@@ -221,22 +248,17 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     outline: none;
   }
 
-  .project:has(.visit:focus-visible) {
-    border-radius: var(--radius-large);
+  .card:has(.visit:focus-visible) {
     outline: 2px solid var(--color-accent-ink);
-    outline-offset: 10px;
+    outline-offset: -5px;
   }
 
   @media (hover: hover) {
-    .project:hover .shot {
+    .card:hover .screen :global(.shot) {
       scale: 1.035;
     }
 
-    .project:hover .phone .shot {
-      scale: 1;
-    }
-
-    .project:hover .round {
+    .card:hover .round {
       background-color: var(--color-ink);
       color: var(--color-paper);
       rotate: 45deg;
@@ -250,29 +272,66 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
   }
 
   @media (width >= 64rem) {
-    .project {
-      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-      column-gap: 4rem;
+    .card {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
     }
 
-    .project:nth-child(even) {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    .copy {
+      justify-content: center;
+      padding-block: 2rem;
     }
 
-    .project:nth-child(even) .stage {
-      order: 1;
+    .summary {
+      font-size: var(--text-body);
     }
 
-    .project:nth-child(even) .phone {
-      right: auto;
-      left: clamp(0.5rem, 2vw, 1.75rem);
+    .stage {
+      display: flex;
+      min-height: 0;
+      order: 0;
+    }
+
+    .screen {
+      flex: 1;
+      align-self: center;
+      max-height: 100%;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .pan :global(.shot),
-    .round {
-      transition: none;
+  /* Stacking, on phones tall enough to hold a whole card. */
+  @media (height >= 44rem) and (prefers-reduced-motion: no-preference) {
+    .project {
+      position: sticky;
+      top: var(--rest);
+    }
+
+    .project + .project {
+      margin-top: 30vh;
+    }
+  }
+
+  /* Stacking on wide screens, where cards take the height of the window. */
+  @media (width >= 64rem) and (height >= 36rem) and (prefers-reduced-motion: no-preference) {
+    .project {
+      --step: 0.875rem;
+      position: sticky;
+      top: var(--rest);
+    }
+
+    .project + .project {
+      margin-top: 45vh;
+    }
+
+    .card {
+      /* Room for the navigation, every earlier edge and a margin below. */
+      height: min(38rem, calc(100svh - 11rem));
+    }
+
+    /* Smooth scrolling moves the page itself, so the script pins instead. */
+    :global(html.has-smoother) .project {
+      position: relative;
+      top: auto;
     }
   }
 </style>
