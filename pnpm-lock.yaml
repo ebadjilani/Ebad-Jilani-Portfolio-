@@ -239,9 +239,15 @@ importers:
       astro:
         specifier: 7.4.13
         version: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      astro-portabletext:
+        specifier: 1.0.1
+        version: 1.0.1(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
       groq:
         specifier: 6.25.0
         version: 6.25.0
+      gsap:
+        specifier: 3.15.1
+        version: 3.15.1
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -255,6 +261,9 @@ importers:
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2
+      axe-core:
+        specifier: 4.14.1
+        version: 4.14.1
       eslint:
         specifier: 10.15.0
         version: 10.15.0(jiti@2.7.0)(supports-color@8.1.1)
@@ -3295,6 +3304,12 @@ packages:
     resolution: {integrity: sha512-WavQUarfgwSbpCq4xsdcIBdX5KArfI2d6DD8EIloJIMthnB1508iNpx4C77EhUyMd03LpEt8HAPzwF/cG0V39g==}
     engines: {node: ^22.22.3 || ^24.16.0 || >=26.3.0}
 
+  astro-portabletext@1.0.1:
+    resolution: {integrity: sha512-QyBj7IcWSK4mQlVEX1yes8U7mV1yF2nVRlP0DIpNgh+rvwYwErkr8on8pOZqsV0LRjfCbOloUKycIBuFNzNDXA==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      astro: '>=4.6.0'
+
   astro@7.4.13:
     resolution: {integrity: sha512-tcpMXEB9jypYzbnzT/g6yxL0jRkFlj3WsvxcWgsxRjPBUE6r81qLo/7kN5GMWz6hC7spzrg6fvCeL2HG0Bl68g==}
     engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=7.1.0'}
@@ -3310,6 +3325,10 @@ packages:
 
   aws4@1.13.2:
     resolution: {integrity: sha512-lHe62zvbTB5eEABUVi/AwVh0ZKY9rMMDhmm+eeyuuUQbQ3+J+fONVQOZyj+DdrvD4BY33uYniyRJ4UJIaSKAfw==}
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -4167,6 +4186,9 @@ packages:
   groq@6.25.0:
     resolution: {integrity: sha512-omyg6t6oUcqfuitJiYBQ77N5ZyPACKIfweAnnpbHOLuTqgFIF6kSdI4UDLE41jMOms+3gkemFgSYrjkqZb1pYQ==}
     engines: {node: '>=22.12'}
+
+  gsap@3.15.1:
+    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   gunzip-maybe@1.4.2:
     resolution: {integrity: sha512-4haO1M4mLO91PW57BMsDFf75UmwoRX0GkdD+Faw+Lr+r/OZrOCS0pIBwOL1xCKQqnQzbNFGgK2V2CpBUPeFNTw==}
@@ -9833,6 +9855,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  astro-portabletext@1.0.1(astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)):
+    dependencies:
+      '@portabletext/toolkit': 6.1.0
+      '@portabletext/types': 4.0.2
+      astro: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+
   astro@7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
@@ -9925,6 +9953,8 @@ snapshots:
   asynckit@0.4.0: {}
 
   aws4@1.13.2: {}
+
+  axe-core@4.14.1: {}
 
   axobject-query@4.1.0: {}
 
@@ -10776,6 +10806,8 @@ snapshots:
       obug: 2.2.1
 
   groq@6.25.0: {}
+
+  gsap@3.15.1: {}
 
   gunzip-maybe@1.4.2:
     dependencies:

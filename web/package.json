@@ -20,13 +20,16 @@
     "@sanity/client": "8.17.0",
     "@sanity/image-url": "2.2.0",
     "astro": "7.4.13",
-    "groq": "6.25.0"
+    "astro-portabletext": "1.0.1",
+    "groq": "6.25.0",
+    "gsap": "3.15.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@eslint/js": "10.0.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "24.19.2",
+    "axe-core": "4.14.1",
     "eslint": "10.15.0",
     "eslint-plugin-astro": "3.2.1",
     "prettier": "3.10.1",
