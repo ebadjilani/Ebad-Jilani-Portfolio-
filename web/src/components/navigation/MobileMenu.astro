@@ -1,13 +1,16 @@
 ---
 // A native modal dialog: it handles Escape, keeps focus inside and returns it.
-import type { NavItem } from '../../lib/site/navigation.ts';
+import { isCurrent, type NavItem } from '../../lib/site/navigation.ts';
 
 interface Props {
   items: NavItem[];
+  contact?: NavItem | undefined;
   secondary?: NavItem[] | undefined;
 }
 
-const { items, secondary = [] } = Astro.props;
+const { items, contact, secondary = [] } = Astro.props;
+const links = contact ? [...items, contact] : items;
+const path = Astro.url.pathname;
 ---
 
 <button
@@ -30,9 +33,13 @@ const { items, secondary = [] } = Astro.props;
     </div>
     <nav aria-label="Menu">
       <ul>
-        {items.map((item) => (
-          <li>
-            <a class="primary" href={item.href}>
+        {links.map((item, index) => (
+          <li style={`--i: ${String(index)}`}>
+            <a
+              class="primary"
+              href={item.href}
+              aria-current={isCurrent(item.href, path) ? 'page' : undefined}
+            >
               {item.label}
             </a>
           </li>
@@ -87,7 +94,8 @@ const { items, secondary = [] } = Astro.props;
     font-size: var(--text-small);
     font-weight: 500;
     text-decoration: underline;
-    text-underline-offset: 0.25em;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 0.35em;
     cursor: pointer;
   }
 
@@ -105,9 +113,52 @@ const { items, secondary = [] } = Astro.props;
     margin: 0;
     padding: 0;
     border: 0;
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    background:
+      radial-gradient(
+        40rem 28rem at 100% 0%,
+        rgb(100 214 165 / 14%),
+        transparent 60%
+      ),
+      var(--color-canvas);
+    color: var(--color-fg);
     overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog {
+      opacity: 0;
+      transform: translateY(-1.5rem);
+      transition:
+        opacity 300ms var(--ease-standard),
+        transform 450ms var(--ease-out-soft),
+        overlay 450ms allow-discrete,
+        display 450ms allow-discrete;
+    }
+
+    dialog[open] {
+      opacity: 1;
+      transform: none;
+    }
+
+    @starting-style {
+      dialog[open] {
+        opacity: 0;
+        transform: translateY(-1.5rem);
+      }
+    }
+
+    dialog[open] li {
+      animation: item 600ms var(--ease-out-soft) both;
+      animation-delay: calc(var(--i, 0) * 55ms + 90ms);
+    }
+  }
+
+  @keyframes item {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
   }
 
   .panel {
@@ -133,11 +184,17 @@ const { items, secondary = [] } = Astro.props;
   }
 
   .primary {
+    min-height: 4.25rem;
     font-family: var(--font-display);
     font-size: var(--text-section);
   }
 
+  .primary[aria-current='page'] {
+    color: var(--color-accent);
+  }
+
   .secondary {
+    color: var(--color-muted);
     font-size: var(--text-small);
   }
 </style>

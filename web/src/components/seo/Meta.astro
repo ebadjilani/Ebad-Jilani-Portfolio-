@@ -1,24 +1,84 @@
 ---
-// Search and sharing tags. A canonical address appears once `site` is set.
+// Search and sharing tags. Absolute addresses need PUBLIC_SITE_URL; indexing
+// stays off until PUBLIC_ALLOW_INDEXING is "true".
+import { getImage } from 'astro:assets';
+import { PUBLIC_ALLOW_INDEXING } from 'astro:env/server';
+import { isLocalImage, localImage } from '../../lib/content/picture.ts';
+import type { SiteImage } from '../../lib/content/types.ts';
+
 interface Props {
   title: string;
   description?: string | undefined;
-  image?: string | undefined;
+  image?: SiteImage | undefined;
+  type?: 'website' | 'article' | undefined;
+  /** Forces a page out of search results. */
   noindex?: boolean | undefined;
+  /** Structured data objects. */
+  schema?: Record<string, unknown>[] | undefined;
 }
 
-const { title, description, image, noindex = true } = Astro.props;
-const canonical = Astro.site
-  ? new URL(Astro.url.pathname, Astro.site).href
-  : undefined;
+const {
+  title,
+  description,
+  image,
+  type = 'website',
+  noindex = false,
+  schema = [],
+} = Astro.props;
+
+const absolute = (path: string) =>
+  Astro.site ? new URL(path, Astro.site).href : undefined;
+// The same form as internal links and the sitemap: no trailing slash.
+const canonical = noindex
+  ? undefined
+  : absolute(Astro.url.pathname.replace(/(?<=.)\/$/, ''));
+const indexed = PUBLIC_ALLOW_INDEXING && !noindex;
+
+const local =
+  image && isLocalImage(image.assetId)
+    ? await getImage({
+        src: localImage(image.assetId),
+        width: 1200,
+        height: 750,
+        format: 'jpg',
+        quality: 82,
+      })
+    : undefined;
+const sharing = local
+  ? { url: absolute(local.src), width: 1200, height: 750, alt: image?.alt }
+  : {
+      url: absolute('/og-default.jpg'),
+      width: 1200,
+      height: 630,
+      alt: 'Ebad Jilani, software engineer and full-stack developer',
+    };
+// Escaped so that content can never close the script element.
+const json = (value: unknown) =>
+  JSON.stringify(value).replaceAll('<', '\\u003c');
 ---
 
 <title>{title}</title>
-{noindex && <meta name="robots" content="noindex, nofollow" />}
+{!indexed && <meta name="robots" content="noindex, nofollow" />}
 {description && <meta name="description" content={description} />}
 {canonical && <link rel="canonical" href={canonical} />}
-<meta property="og:type" content="website" />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content="Ebad Jilani" />
 <meta property="og:title" content={title} />
 {description && <meta property="og:description" content={description} />}
 {canonical && <meta property="og:url" content={canonical} />}
-{image && <meta property="og:image" content={image} />}
+{sharing.url && (
+  <>
+    <meta property="og:image" content={sharing.url} />
+    <meta property="og:image:width" content={String(sharing.width)} />
+    <meta property="og:image:height" content={String(sharing.height)} />
+    <meta property="og:image:alt" content={sharing.alt} />
+  </>
+)}
+<meta name="twitter:card" content="summary_large_image" />
+{schema.map((item) => (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={json({ '@context': 'https://schema.org', ...item })}
+  />
+))}

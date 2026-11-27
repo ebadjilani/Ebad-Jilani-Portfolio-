@@ -1,0 +1,14 @@
+---
+// Addresses are validated before they reach this component.
+import type { MarkProps } from 'astro-portabletext/types';
+import TextLink from '../ui/TextLink.astro';
+
+type Props = MarkProps<{ _type: string; _key: string; href: string }>;
+
+const href = Astro.props.node.markDef.href;
+const external = href.startsWith('https:');
+---
+
+<TextLink href={href} external={external}>
+  <slot />
+</TextLink>

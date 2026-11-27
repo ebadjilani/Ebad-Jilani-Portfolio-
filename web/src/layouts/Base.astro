@@ -1,20 +1,16 @@
 ---
 // The document shell. Slots: banner, header, default (main) and footer.
+import type { ComponentProps } from 'astro/types';
 import Fonts from '../components/seo/Fonts.astro';
 import Meta from '../components/seo/Meta.astro';
 import '../styles/global.css';
 
-interface Props {
-  title: string;
-  description?: string | undefined;
-  image?: string | undefined;
-  /** Stays true until launch. */
-  noindex?: boolean | undefined;
+type Props = ComponentProps<typeof Meta> & {
   /** Extra attributes for <body>. */
   bodyAttributes?: Record<string, string> | undefined;
-}
+};
 
-const { title, description, image, noindex, bodyAttributes } = Astro.props;
+const { bodyAttributes, ...meta } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,16 +18,15 @@ const { title, description, image, noindex, bodyAttributes } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
-    <Meta
-      title={title}
-      description={description}
-      image={image}
-      noindex={noindex}
-    />
+    <meta name="theme-color" content="#090b0a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Meta {...meta} />
     <Fonts />
   </head>
   <body {...bodyAttributes}>
+    <div class="atmosphere" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
     <a class="skip-link" href="#main">
       Skip to content
     </a>
@@ -41,6 +36,9 @@ const { title, description, image, noindex, bodyAttributes } = Astro.props;
       <slot />
     </main>
     <slot name="footer" />
+    <script>
+      import '../animations/index.ts';
+    </script>
   </body>
 </html>
 
@@ -54,8 +52,9 @@ const { title, description, image, noindex, bodyAttributes } = Astro.props;
     padding: 0.75rem 1rem;
     border-radius: var(--radius-base);
     background-color: var(--color-accent);
-    color: var(--color-field);
+    color: var(--color-on-accent);
     font-size: var(--text-small);
+    font-weight: 500;
     transform: translateY(-200%);
   }
 

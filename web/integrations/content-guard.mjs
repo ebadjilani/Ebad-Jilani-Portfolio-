@@ -59,7 +59,9 @@ export function contentGuard() {
           { isBuild },
         );
         if (!sanity.configured) {
-          logger.warn('No CMS is configured. No CMS content will be used.');
+          logger.info(
+            'No CMS is configured. Using the content in this repository.',
+          );
         }
       },
 

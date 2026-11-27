@@ -1,0 +1,103 @@
+---
+// The recurring mark: a system of orbits and nodes on a measured grid, for parts
+// that depend on one another. Decorative.
+interface Props {
+  class?: string | undefined;
+}
+
+const { class: className } = Astro.props;
+
+const point = (radius: number, degrees: number) => ({
+  cx: (300 + radius * Math.cos((degrees * Math.PI) / 180)).toFixed(1),
+  cy: (300 + radius * Math.sin((degrees * Math.PI) / 180)).toFixed(1),
+});
+
+const ticks = Array.from({ length: 72 }, (_, index) => {
+  const long = index % 6 === 0;
+  const from = point(278, index * 5);
+  const to = point(long ? 262 : 270, index * 5);
+  return `M${from.cx} ${from.cy}L${to.cx} ${to.cy}`;
+}).join('');
+
+const orbits = [
+  { radius: 214, time: '90s', nodes: [-38, 132], accent: true },
+  { radius: 150, time: '64s', nodes: [24, 205, 292], accent: false },
+  { radius: 86, time: '40s', nodes: [160], accent: true },
+];
+---
+
+<svg
+  aria-hidden="true"
+  focusable="false"
+  viewBox="0 0 600 600"
+  fill="none"
+  class:list={['orbit', className]}
+>
+  <path class="ticks" d={ticks}></path>
+  <path
+    class="axis"
+    d="M300 0V600M0 300H600M88 88L512 512M512 88L88 512"
+  ></path>
+  {orbits.map((orbit) => (
+    <>
+      <circle
+        class="ring orbit-draw"
+        cx="300"
+        cy="300"
+        r={orbit.radius}
+        pathLength="1"
+      />
+      <g class="orbit-spin" style={`--orbit-time: ${orbit.time}`}>
+        {orbit.nodes.map((degrees) => (
+          <circle
+            class:list={['node', { accent: orbit.accent }]}
+            {...point(orbit.radius, degrees)}
+            r="4.5"
+          />
+        ))}
+      </g>
+    </>
+  ))}
+  <path class="link" d="M300 150L428.4 168.4M300 300L214.4 331.2"></path>
+  <circle class="core breathe" cx="300" cy="300" r="26"></circle>
+  <circle class="node accent" cx="300" cy="300" r="5"></circle>
+</svg>
+
+<style>
+  .orbit {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .ticks {
+    stroke: rgb(255 255 255 / 20%);
+  }
+
+  .axis {
+    stroke: rgb(255 255 255 / 7%);
+  }
+
+  .ring {
+    stroke: rgb(255 255 255 / 17%);
+  }
+
+  .node {
+    fill: var(--color-accent-2);
+  }
+
+  .node.accent {
+    fill: var(--color-accent);
+  }
+
+  .link {
+    stroke: color-mix(in srgb, var(--color-accent-2) 45%, transparent);
+    stroke-dasharray: 3 6;
+  }
+
+  .core {
+    fill: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    stroke: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+// A measured line with a marker, then the section heading.
+interface Props {
+  id: string;
+  title: string;
+  level?: 'h1' | 'h2' | undefined;
+}
+
+const { id, title, level: Heading = 'h2' } = Astro.props;
+---
+
+<div class="head">
+  <div class="measure" aria-hidden="true" data-reveal="line">
+    <span></span>
+  </div>
+  <div class="row">
+    <Heading id={id} class="text-section font-display">
+      {title}
+    </Heading>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .measure {
+    position: relative;
+    height: 1px;
+    background-color: var(--color-rule);
+  }
+
+  /* The short bright segment marks where a section starts. */
+  .measure span {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 4rem;
+    height: 3px;
+    background-color: var(--color-accent);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-top: 2rem;
+  }
+</style>

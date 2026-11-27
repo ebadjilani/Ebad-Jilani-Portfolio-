@@ -1,35 +1,84 @@
 ---
-// The contact form arrives in Phase 10.
-import type { HomeModel } from '../../lib/site/home.ts';
+// The closing invitation. A form arrives only with a real, authorised backend.
+import type { Chrome } from '../../lib/site/chrome.ts';
+import Orbit from '../graphics/Orbit.astro';
 import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
 import Section from '../ui/Section.astro';
 
-type Props = HomeModel['contactSection'];
+type Props = Chrome['contactSection'];
 
-const { heading, links } = Astro.props;
+const { heading, email, links } = Astro.props;
 ---
 
-<Section id="contact" aria-labelledby="contact-heading">
+<Section id="contact" aria-labelledby="contact-heading" class="closing glow">
+  <div class="art" aria-hidden="true">
+    <Orbit />
+  </div>
   <Container>
-    <h2 id="contact-heading" class="text-title border-rule border-t pt-8">
-      {heading}
-    </h2>
-    {links.length > 0 && (
-      <ul class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        {links.map((link, index) => (
-          <li>
-            <Button
-              href={link.href}
-              size="lg"
-              variant={index === 0 ? 'primary' : 'secondary'}
-              class="w-full"
-            >
-              {link.label}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    )}
+    <div data-reveal>
+      <h2 id="contact-heading" class="text-display font-display">
+        {heading}
+      </h2>
+      <p class="lead">
+        Tell me what you are building, what is getting in the way and when you
+        need it.
+      </p>
+      {links.length > 0 && (
+        <ul class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {links.map((link, index) => (
+            <li>
+              <Button
+                href={link.href}
+                size="lg"
+                variant={index === 0 ? 'primary' : 'secondary'}
+                class="w-full"
+              >
+                {link.label}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {email && <p class="address">{email}</p>}
+    </div>
   </Container>
 </Section>
+
+<style>
+  :global(.closing) {
+    overflow: hidden;
+  }
+
+  .art {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: -16rem;
+    width: 40rem;
+    opacity: 0.5;
+    transform: translateY(-50%);
+  }
+
+  .lead {
+    max-width: 40ch;
+    margin-top: 1.5rem;
+    color: var(--color-muted);
+    font-size: var(--text-lead);
+  }
+
+  .address {
+    margin-top: 1.5rem;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    overflow-wrap: anywhere;
+  }
+
+  @media (width >= 64rem) {
+    .art {
+      right: -4rem;
+      opacity: 0.8;
+    }
+  }
+</style>

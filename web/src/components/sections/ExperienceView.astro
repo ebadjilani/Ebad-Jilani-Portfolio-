@@ -1,0 +1,31 @@
+---
+import type { Chrome } from '../../lib/site/chrome.ts';
+import type { HomeModel } from '../../lib/site/home.ts';
+import Container from '../ui/Container.astro';
+import ContactCta from './ContactCta.astro';
+import ExperienceList from './ExperienceList.astro';
+import Page from './Page.astro';
+import PageIntro from './PageIntro.astro';
+
+interface Props {
+  chrome: Chrome;
+  items: HomeModel['experience'];
+  bodyAttributes?: Record<string, string> | undefined;
+}
+
+const { chrome, items, bodyAttributes } = Astro.props;
+---
+
+<Page
+  chrome={chrome}
+  title="Experience | Ebad Jilani"
+  description="Confirmed roles and responsibilities."
+  bodyAttributes={bodyAttributes}
+>
+  <slot name="banner" slot="banner" />
+  <PageIntro title="Experience">Roles, in order of start date.</PageIntro>
+  <Container class="pb-24 lg:pb-40">
+    <ExperienceList items={items} heading="h2" />
+  </Container>
+  <ContactCta {...chrome.contactSection} />
+</Page>

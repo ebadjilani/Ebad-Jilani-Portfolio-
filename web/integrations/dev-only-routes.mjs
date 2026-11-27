@@ -9,6 +9,9 @@ const routes = [
   { pattern: '/dev/styleguide', entrypoint: './dev/pages/styleguide.astro' },
   { pattern: '/dev/hero', entrypoint: './dev/pages/hero.astro' },
   { pattern: '/dev/home', entrypoint: './dev/pages/home.astro' },
+  { pattern: '/dev/case-study', entrypoint: './dev/pages/case-study.astro' },
+  { pattern: '/dev/article', entrypoint: './dev/pages/article.astro' },
+  { pattern: '/dev/experience', entrypoint: './dev/pages/experience.astro' },
   {
     pattern: '/dev/home-minimal',
     entrypoint: './dev/pages/home-minimal.astro',
@@ -27,6 +30,29 @@ function listEntries(directory) {
   });
 }
 
+/**
+ * Fails a production build that imports anything at all from dev/.
+ * @param {URL} root
+ */
+function forbidDevModules(root) {
+  const normalise = (/** @type {string} */ path) =>
+    path.replaceAll('\\', '/').toLowerCase();
+  const forbidden = normalise(fileURLToPath(new URL('dev/', root)));
+
+  return {
+    name: 'forbid-dev-modules',
+    /** @param {string} id */
+    load(id) {
+      if (normalise(id.split('?')[0] ?? id).startsWith(forbidden)) {
+        throw new Error(
+          `Build guard failed: production code imports a development file: ${id}`,
+        );
+      }
+      return null;
+    },
+  };
+}
+
 /** @returns {import('astro').AstroIntegration} */
 export function devOnlyRoutes() {
   /** @type {URL} */
@@ -35,7 +61,15 @@ export function devOnlyRoutes() {
   return {
     name: 'dev-only-routes',
     hooks: {
-      'astro:config:setup': ({ command, injectRoute }) => {
+      'astro:config:setup': ({
+        command,
+        config,
+        injectRoute,
+        updateConfig,
+      }) => {
+        if (command === 'build') {
+          updateConfig({ vite: { plugins: [forbidDevModules(config.root)] } });
+        }
         // build, preview and sync stop here.
         if (command !== 'dev') return;
         for (const route of routes) injectRoute(route);

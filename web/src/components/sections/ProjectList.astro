@@ -1,0 +1,28 @@
+---
+import type { CardModel } from '../../lib/site/home.ts';
+import ProjectCard from '../content/ProjectCard.astro';
+
+interface Props {
+  projects: CardModel[];
+  /** Loads the first image early when the list is near the top. */
+  priority?: boolean | undefined;
+  heading?: 'h2' | 'h3' | undefined;
+}
+
+const { projects, priority = false, heading } = Astro.props;
+const rhythm = ['wide', 'split', 'mirror', 'split', 'wide', 'mirror'] as const;
+---
+
+<ul class="flex flex-col gap-20 lg:gap-32">
+  {projects.map((project, index) => (
+    <li>
+      <ProjectCard
+        project={project}
+        index={index}
+        layout={rhythm[index % rhythm.length]}
+        priority={priority && index === 0}
+        heading={heading}
+      />
+    </li>
+  ))}
+</ul>

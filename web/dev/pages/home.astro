@@ -8,14 +8,10 @@ import SampleBanner from '../SampleBanner.astro';
 if (!isHomeReady(fullContent)) throw new Error('Sample content is incomplete.');
 const model = buildHome(fullContent, {
   homePath: '/dev/home',
-  image: () => undefined,
+  routes: ['/'],
 });
 ---
 
-<HomeView
-  model={model}
-  placeholder="Sample image"
-  bodyAttributes={{ 'data-marker': DEV_ONLY_MARKER }}
->
+<HomeView model={model} bodyAttributes={{ 'data-marker': DEV_ONLY_MARKER }}>
   <SampleBanner slot="banner" />
 </HomeView>

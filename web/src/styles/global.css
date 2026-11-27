@@ -1,59 +1,56 @@
 /* Class names are collected from src/ only. Development pages add their own. */
 @import 'tailwindcss' source('../');
 @import './tokens.css';
+@import './atmosphere.css';
+@import './motion.css';
 
 /* Tones: components read these, so they adapt to the surface they sit on. */
 @layer base {
   :root,
-  .tone-paper,
-  .tone-surface {
-    --tone-bg: var(--color-paper);
+  .tone-canvas,
+  .tone-surface,
+  .tone-band {
+    --tone-bg: var(--color-canvas);
     --tone-panel: var(--color-surface);
-    --tone-text: var(--color-ink);
+    --tone-text: var(--color-fg);
     --tone-muted: var(--color-muted);
     --tone-accent: var(--color-accent);
     --tone-accent-hover: var(--color-accent-hover);
     --tone-accent-active: var(--color-accent-active);
-    --tone-on-accent: var(--color-field);
+    --tone-on-accent: var(--color-on-accent);
     --tone-border: var(--color-border);
     --tone-rule: var(--color-rule);
     --tone-disabled-bg: var(--color-disabled-bg);
-    --tone-disabled-text: var(--color-disabled-text);
+    --tone-disabled-text: var(--color-disabled-fg);
   }
 
   .tone-surface {
     --tone-bg: var(--color-surface);
-    --tone-panel: var(--color-paper);
+    --tone-panel: var(--color-raised);
   }
 
   .tone-band {
-    --tone-bg: var(--color-band);
-    --tone-panel: var(--color-band-surface);
-    --tone-text: var(--color-band-text);
-    --tone-muted: var(--color-band-muted);
-    --tone-accent: var(--color-band-accent);
-    --tone-accent-hover: var(--color-band-accent-hover);
-    --tone-accent-active: var(--color-band-accent-active);
-    --tone-on-accent: var(--color-band);
-    --tone-border: var(--color-band-border);
-    --tone-rule: var(--color-band-rule);
-    --tone-disabled-bg: var(--color-band-surface);
-    --tone-disabled-text: var(--color-band-muted);
+    --tone-bg: var(--color-deep);
   }
 
-  .tone-paper,
+  .tone-canvas,
   .tone-surface,
   .tone-band {
     background-color: var(--tone-bg);
     color: var(--tone-text);
   }
 
+  html {
+    background-color: var(--color-canvas);
+    color-scheme: dark;
+  }
+
   body {
-    background-color: var(--tone-bg);
     color: var(--tone-text);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
   }
 
   h1,
@@ -76,8 +73,8 @@
   }
 
   ::selection {
-    background-color: var(--color-accent-tint);
-    color: var(--color-ink);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
   }
 }
 
@@ -87,6 +84,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;

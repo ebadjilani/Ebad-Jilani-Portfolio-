@@ -6,7 +6,7 @@ import { DEV_ONLY_MARKER } from '../marker.mjs';
 
 // Never requested: development pages show an empty frame instead.
 const cover: SiteImage = {
-  assetId: 'image-sample-1600x1000-jpg',
+  assetId: 'sample:cover',
   alt: 'Sample image',
   width: 1600,
   height: 1000,
@@ -102,7 +102,11 @@ export const fullContent: HomeContent = {
 
 /** Only what the homepage needs, to check that empty sections disappear. */
 export const minimalContent: HomeContent = {
-  settings: { ...settings, socialLinks: [], contact: {} },
+  settings: {
+    ...settings,
+    socialLinks: [],
+    contact: { email: 'sample@example.com' },
+  },
   home: { headline: 'I design and build for the web.', services: [] },
   projects: [project(1, { industry: undefined })],
   experience: [],

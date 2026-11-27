@@ -1,0 +1,24 @@
+---
+import CaseStudyView from '../../src/components/sections/CaseStudyView.astro';
+import { buildCaseStudy } from '../../src/lib/site/work.ts';
+import { sampleProject } from '../fixtures/work.ts';
+import { DEV_ONLY_MARKER } from '../marker.mjs';
+import { sampleHome } from '../sample-chrome.ts';
+import SampleBanner from '../SampleBanner.astro';
+
+const model = buildCaseStudy(
+  sampleProject,
+  [sampleProject, { ...sampleProject, slug: 'next', title: 'Next sample' }],
+  ['/'],
+  '/dev/case-study',
+);
+---
+
+<CaseStudyView
+  chrome={sampleHome('/dev/home')}
+  model={model}
+  backHref="/dev/home"
+  bodyAttributes={{ 'data-marker': DEV_ONLY_MARKER }}
+>
+  <SampleBanner slot="banner" />
+</CaseStudyView>

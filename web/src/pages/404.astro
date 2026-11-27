@@ -1,13 +1,28 @@
 ---
-import Header from '../components/navigation/Header.astro';
+import Orbit from '../components/graphics/Orbit.astro';
+import Page from '../components/sections/Page.astro';
 import Button from '../components/ui/Button.astro';
 import Container from '../components/ui/Container.astro';
-import Base from '../layouts/Base.astro';
+import { loadSite } from '../lib/site/load.ts';
+
+const { chrome } = await loadSite();
+const fallback = {
+  wordmark: { text: 'Ebad Jilani', href: '/' },
+  navigation: [],
+  contact: undefined,
+  contacts: [],
+  contactSection: { heading: '', email: undefined, links: [] },
+};
 ---
 
-<Base title="Page not found | Ebad Jilani">
-  <Header slot="header" wordmark={{ text: 'Ebad Jilani', href: '/' }} />
-  <Container class="py-16">
+<Page chrome={chrome ?? fallback} title="Page not found | Ebad Jilani" noindex>
+  <Container class="relative overflow-hidden py-24 lg:py-40">
+    <div
+      class="pointer-events-none absolute -top-20 -right-32 -z-10 w-[32rem] opacity-40"
+      aria-hidden="true"
+    >
+      <Orbit />
+    </div>
     <h1 class="text-title">Page not found</h1>
     <p class="text-lead text-muted mt-4">
       The address may be wrong, or the page may have moved.
@@ -18,4 +33,4 @@ import Base from '../layouts/Base.astro';
       </Button>
     </div>
   </Container>
-</Base>
+</Page>

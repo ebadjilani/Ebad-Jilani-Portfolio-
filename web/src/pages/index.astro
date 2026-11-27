@@ -1,48 +1,26 @@
 ---
-// The homepage appears once enough content is published. Until then this is a
-// placeholder: production never fills gaps with sample text.
+// The homepage appears once there is enough content, including a way to make
+// contact. Otherwise a placeholder shows: gaps are never filled with invention.
 import HomeView from '../components/sections/HomeView.astro';
 import Container from '../components/ui/Container.astro';
 import Base from '../layouts/Base.astro';
-import {
-  getAboutPage,
-  getExperience,
-  getHomePage,
-  getImageAttributes,
-  getProjects,
-  getSiteSettings,
-  getTestimonials,
-} from '../lib/content/index.ts';
-import { buildHome, isHomeReady, type HomeContent } from '../lib/site/home.ts';
+import { buildHome, isHomeReady } from '../lib/site/home.ts';
+import { loadSite } from '../lib/site/load.ts';
+import { personSchema, websiteSchema } from '../lib/site/schema.ts';
 
-const [settings, home, about, projects, experience, testimonials] =
-  await Promise.all([
-    getSiteSettings(),
-    getHomePage(),
-    getAboutPage(),
-    getProjects(),
-    getExperience(),
-    getTestimonials(),
-  ]);
-
-const content: HomeContent = {
-  settings,
-  home,
-  about,
-  projects,
-  experience,
-  testimonials,
-};
-
-const model = isHomeReady(content)
-  ? buildHome(content, { homePath: '/', image: getImageAttributes })
-  : undefined;
+const { content, routes } = await loadSite();
+const url = Astro.site?.href;
+const ready = isHomeReady(content) ? content : undefined;
+const model = ready ? buildHome(ready, { homePath: '/', routes }) : undefined;
+const schema = ready
+  ? [personSchema(ready.settings, url), websiteSchema(ready.settings, url)]
+  : [];
 ---
 
 {model ? (
-  <HomeView model={model} />
+  <HomeView model={model} schema={schema} />
 ) : (
-  <Base title="Ebad Jilani">
+  <Base title="Ebad Jilani" noindex>
     <Container class="py-16">
       <h1 class="text-title">Ebad Jilani</h1>
       <p class="text-lead text-muted mt-4">Portfolio in progress.</p>

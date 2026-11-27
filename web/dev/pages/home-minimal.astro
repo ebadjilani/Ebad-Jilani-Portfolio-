@@ -10,14 +10,10 @@ if (!isHomeReady(minimalContent)) {
 }
 const model = buildHome(minimalContent, {
   homePath: '/dev/home-minimal',
-  image: () => undefined,
+  routes: ['/'],
 });
 ---
 
-<HomeView
-  model={model}
-  placeholder="Sample image"
-  bodyAttributes={{ 'data-marker': DEV_ONLY_MARKER }}
->
+<HomeView model={model} bodyAttributes={{ 'data-marker': DEV_ONLY_MARKER }}>
   <SampleBanner slot="banner" />
 </HomeView>

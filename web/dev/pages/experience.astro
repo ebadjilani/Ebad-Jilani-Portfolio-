@@ -1,0 +1,16 @@
+---
+import ExperienceView from '../../src/components/sections/ExperienceView.astro';
+import { DEV_ONLY_MARKER } from '../marker.mjs';
+import { sampleHome } from '../sample-chrome.ts';
+import SampleBanner from '../SampleBanner.astro';
+
+const model = sampleHome('/dev/home');
+---
+
+<ExperienceView
+  chrome={model}
+  items={model.experience}
+  bodyAttributes={{ 'data-marker': DEV_ONLY_MARKER }}
+>
+  <SampleBanner slot="banner" />
+</ExperienceView>

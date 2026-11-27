@@ -1,0 +1,96 @@
+---
+import type { HomeModel } from '../../lib/site/home.ts';
+import Picture from '../content/Picture.astro';
+import Orbit from '../graphics/Orbit.astro';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
+import MoreLink from './MoreLink.astro';
+
+type Props = NonNullable<HomeModel['introduction']>;
+
+const { text, portrait, more } = Astro.props;
+---
+
+<Section id="about" tone="surface" aria-labelledby="about-heading">
+  <Container class="layout">
+    {portrait && (
+      <div class="portrait" data-reveal="mask">
+        <div class="halo" aria-hidden="true">
+          <Orbit />
+        </div>
+        <Picture
+          image={portrait}
+          sizes="(min-width: 64rem) 22rem, 70vw"
+          class="face"
+        />
+      </div>
+    )}
+    <div class="words" data-reveal>
+      <h2 id="about-heading" class="text-small text-muted font-sans">
+        About
+      </h2>
+      {text && <p class="statement">{text}</p>}
+      {more && (
+        <p class="mt-8">
+          <MoreLink {...more} />
+        </p>
+      )}
+    </div>
+  </Container>
+</Section>
+
+<style>
+  .halo {
+    position: absolute;
+    z-index: -1;
+    inset: -22%;
+    opacity: 0.6;
+  }
+
+  .portrait {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 21rem);
+  }
+
+  .portrait :global(.face) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-media);
+  }
+
+  .statement {
+    max-width: 24ch;
+    margin-top: 1.25rem;
+    font-family: var(--font-display);
+    font-size: var(--text-section);
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+  }
+
+  /* Text comes first on narrow screens. */
+  .portrait {
+    order: 2;
+  }
+
+  :global(.layout) {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+    overflow: clip;
+  }
+
+  @media (width >= 64rem) {
+    :global(.layout) {
+      flex-direction: row;
+      align-items: center;
+      gap: 8rem;
+    }
+
+    .portrait {
+      order: 0;
+      flex: none;
+    }
+  }
+</style>

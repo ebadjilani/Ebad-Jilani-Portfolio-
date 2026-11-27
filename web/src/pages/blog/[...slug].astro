@@ -1,0 +1,72 @@
+---
+// Generated only once an article is published.
+import type { GetStaticPaths } from 'astro';
+import ArticleView from '../../components/sections/ArticleView.astro';
+import ContactCta from '../../components/sections/ContactCta.astro';
+import Page from '../../components/sections/Page.astro';
+import PageIntro from '../../components/sections/PageIntro.astro';
+import WritingList from '../../components/sections/WritingList.astro';
+import Container from '../../components/ui/Container.astro';
+import { loadSite } from '../../lib/site/load.ts';
+import { breadcrumbSchema } from '../../lib/site/schema.ts';
+
+export const getStaticPaths = (async () => {
+  const { content, routes } = await loadSite();
+  if (!routes.includes('/blog')) return [];
+  return [
+    { params: { slug: undefined } },
+    ...content.posts.map(({ slug }) => ({ params: { slug } })),
+  ];
+}) satisfies GetStaticPaths;
+
+const { content, chrome } = await loadSite();
+if (!chrome) throw new Error('Writing needs published site settings.');
+
+const { slug } = Astro.params;
+const post = content.posts.find((item) => item.slug === slug);
+if (slug && !post) throw new Error(`No published article "${slug}".`);
+
+const list = content.posts.map((item) => ({
+  title: item.title,
+  excerpt: item.excerpt,
+  date: item.publishedAt.slice(0, 10),
+  href: `/blog/${item.slug}`,
+}));
+const schema = post
+  ? [
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        datePublished: post.publishedAt,
+        ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
+      },
+      ...breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Writing', path: '/blog' },
+          { name: post.title, path: `/blog/${post.slug}` },
+        ],
+        Astro.site,
+      ),
+    ]
+  : [{ '@type': 'Blog', name: 'Writing' }];
+---
+
+{post ? (
+  <ArticleView chrome={chrome} post={post} schema={schema} />
+) : (
+  <Page
+    chrome={chrome}
+    title="Writing | Ebad Jilani"
+    description="Notes on building and maintaining for the web."
+    schema={schema}
+  >
+    <PageIntro title="Writing">
+      Notes on building and maintaining for the web.
+    </PageIntro>
+    <Container class="pb-24">
+      <WritingList posts={list} heading="h2" />
+    </Container>
+    <ContactCta {...chrome.contactSection} />
+  </Page>
+)}

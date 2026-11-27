@@ -1,32 +1,31 @@
 ---
-// The first project spans the page; the others sit in pairs.
 import type { HomeModel } from '../../lib/site/home.ts';
-import ProjectCard from '../content/ProjectCard.astro';
+import SectionHead from '../graphics/SectionHead.astro';
 import Container from '../ui/Container.astro';
+import ProjectList from './ProjectList.astro';
+import MoreLink from './MoreLink.astro';
 
 interface Props {
   projects: HomeModel['projects'];
-  placeholder?: string | undefined;
+  more?: HomeModel['allWork'] | undefined;
 }
 
-const { projects, placeholder } = Astro.props;
+const { projects, more } = Astro.props;
 ---
 
-<section id="work" aria-labelledby="work-heading" class="pb-16 lg:pb-24">
+<section id="work" aria-labelledby="work-heading" class="section-space">
   <Container>
-    <h2 id="work-heading" class="text-section border-rule border-t pt-8">
-      Selected work
-    </h2>
-    <ul class="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2">
-      {projects.map((project, index) => (
-        <li class:list={[{ 'sm:col-span-2': index === 0 }]}>
-          <ProjectCard
-            {...project}
-            placeholder={placeholder}
-            loading={index === 0 ? 'eager' : 'lazy'}
-          />
-        </li>
-      ))}
-    </ul>
+    <SectionHead id="work-heading" title="Selected work">
+      {more && <MoreLink {...more} />}
+    </SectionHead>
+    <div class="mt-10 lg:mt-16">
+      <ProjectList projects={projects} priority />
+    </div>
   </Container>
 </section>
+
+<style>
+  .section-space {
+    padding-bottom: var(--space-section);
+  }
+</style>

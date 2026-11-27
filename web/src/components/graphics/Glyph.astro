@@ -1,0 +1,51 @@
+---
+// Six small figures: layers, interface, stack, blocks, shield ring and path.
+// Decorative.
+interface Props {
+  variant: number;
+}
+
+const { variant } = Astro.props;
+const figures = [
+  {
+    lines: 'M10 22L36 10l26 12-26 12zM10 36l26 12 26-12M10 50l26 12 26-12',
+    dot: [36, 22],
+  },
+  { lines: 'M10 14h52v44H10zM10 26h52M26 26v32', dot: [18, 20] },
+  {
+    lines:
+      'M14 20c0-12 44-12 44 0s-44 12-44 0v32c0 12 44 12 44 0V20M14 36c0 12 44 12 44 0',
+    dot: [36, 20],
+  },
+  {
+    lines: 'M12 12h22v22H12zM38 38h22v22H38zM38 12h22v22H38zM12 38h22v22H12z',
+    dot: [49, 23],
+  },
+  { lines: 'M36 8a28 28 0 1 1-28 28M36 20a16 16 0 1 1-16 16', dot: [36, 36] },
+  { lines: 'M10 56h18V36h18V16h16', dot: [62, 16] },
+] as const;
+const figure = figures[variant % figures.length] ?? figures[0];
+---
+
+<svg
+  aria-hidden="true"
+  focusable="false"
+  width="56"
+  height="56"
+  viewBox="0 0 72 72"
+  fill="none"
+>
+  <path d={figure.lines}></path>
+  <circle cx={figure.dot[0]} cy={figure.dot[1]} r="3.5"></circle>
+</svg>
+
+<style>
+  path {
+    stroke: color-mix(in srgb, var(--color-accent-2) 75%, transparent);
+    stroke-width: 1.2;
+  }
+
+  circle {
+    fill: var(--color-accent);
+  }
+</style>

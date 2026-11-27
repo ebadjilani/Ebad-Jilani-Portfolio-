@@ -1,57 +1,68 @@
 ---
-// The whole homepage, for production and for the sample pages alike. A section
-// with no content is left out.
-import Base from '../../layouts/Base.astro';
+// The whole homepage, for production and for sample pages alike. A section with
+// no content is left out.
 import type { HomeModel } from '../../lib/site/home.ts';
-import Footer from '../navigation/Footer.astro';
-import Header from '../navigation/Header.astro';
-import AboutSummary from './AboutSummary.astro';
+import SectionHead from '../graphics/SectionHead.astro';
+import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
 import Approach from './Approach.astro';
 import ContactCta from './ContactCta.astro';
+import ExperienceList from './ExperienceList.astro';
+import Expertise from './Expertise.astro';
 import Hero from './Hero.astro';
+import Introduction from './Introduction.astro';
+import Page from './Page.astro';
 import SelectedWork from './SelectedWork.astro';
-import Services from './Services.astro';
 import Testimonials from './Testimonials.astro';
+import WritingList from './WritingList.astro';
 
 interface Props {
   model: HomeModel;
-  /** Text for empty image frames. */
-  placeholder?: string | undefined;
+  schema?: Record<string, unknown>[] | undefined;
   bodyAttributes?: Record<string, string> | undefined;
 }
 
-const { model, placeholder, bodyAttributes } = Astro.props;
+const { model, schema, bodyAttributes } = Astro.props;
 ---
 
-<Base
+<Page
+  chrome={model}
   title={model.meta.title}
   description={model.meta.description}
   image={model.meta.image}
+  schema={schema}
   bodyAttributes={bodyAttributes}
 >
   <slot name="banner" slot="banner" />
-  <Header
-    slot="header"
-    wordmark={model.wordmark}
-    items={model.navigation}
-    contact={model.contact}
-    secondary={model.contacts}
-  />
   <Hero {...model.hero} />
   {model.projects.length > 0 && (
-    <SelectedWork projects={model.projects} placeholder={placeholder} />
+    <SelectedWork projects={model.projects} more={model.allWork} />
   )}
-  {model.services.length > 0 && <Services services={model.services} />}
+  {model.introduction && <Introduction {...model.introduction} />}
+  {model.services.length > 0 && <Expertise services={model.services} />}
+  {model.experience.length > 0 && (
+    <Section id="experience" aria-labelledby="experience-heading">
+      <Container>
+        <SectionHead id="experience-heading" title="Experience" />
+        <div class="mt-8">
+          <ExperienceList items={model.experience} />
+        </div>
+      </Container>
+    </Section>
+  )}
   {model.principles.length > 0 && <Approach principles={model.principles} />}
-  {model.about && <AboutSummary {...model.about} />}
   {model.testimonials.length > 0 && (
     <Testimonials testimonials={model.testimonials} />
   )}
+  {model.posts.length > 0 && (
+    <Section id="writing" aria-labelledby="writing-heading">
+      <Container>
+        <SectionHead id="writing-heading" title="Writing" />
+        <div class="mt-8">
+          <WritingList posts={model.posts} />
+        </div>
+      </Container>
+    </Section>
+  )}
   <ContactCta {...model.contactSection} />
-  <Footer
-    slot="footer"
-    name={model.wordmark.text}
-    items={model.navigation}
-    contacts={model.contacts}
-  />
-</Base>
+</Page>

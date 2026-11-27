@@ -1,0 +1,118 @@
+---
+// Renders a case study's blocks in the author's order.
+import type { StoryBlock } from '../../lib/content/types.ts';
+import { sectionHeading } from '../../lib/site/work.ts';
+import RichText from '../content/RichText.astro';
+import Figure from './Figure.astro';
+
+interface Props {
+  blocks: StoryBlock[];
+}
+
+const { blocks } = Astro.props;
+---
+
+<div class="story">
+  {blocks.map((block) => {
+    const heading = sectionHeading(block);
+    if (block.type === 'text') {
+      return (
+        <section class="chapter" id={heading?.id} data-reveal>
+          <h2 class="text-card font-display">{heading?.text}</h2>
+          <div class="body">
+            <RichText value={block.body} />
+          </div>
+        </section>
+      );
+    }
+    if (block.type === 'results') {
+      return (
+        <section class="chapter" id={heading?.id} data-reveal>
+          <h2 class="text-card font-display">{heading?.text}</h2>
+          <ul class="body">
+            {block.entries.map((entry) => (
+              <li class="border-rule border-t py-5">
+                <p class="text-lead">{entry.statement}</p>
+                <p class="text-small text-muted mt-1">{entry.basis}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    }
+    if (block.type === 'image') {
+      return (
+        <div class="visual">
+          <Figure image={block.image} />
+        </div>
+      );
+    }
+    if (block.type === 'gallery') {
+      return (
+        <section class="visual" id={heading?.id}>
+          {heading && (
+            <h2 class="text-card font-display mb-6">{heading.text}</h2>
+          )}
+          <div class="grid gap-6 sm:grid-cols-2">
+            {block.images.map((image) => (
+              <Figure image={image} sizes="(min-width: 40rem) 50vw, 90vw" />
+            ))}
+          </div>
+        </section>
+      );
+    }
+    if (block.type === 'annotatedImage') {
+      return (
+        <div class="visual grid gap-6 lg:grid-cols-12">
+          <div class="lg:col-span-9">
+            <Figure image={block.image} />
+          </div>
+          <ol class="lg:col-span-3">
+            {block.notes.map((note, index) => (
+              <li class="border-rule text-small border-t py-4">
+                <span class="text-accent font-mono">{index + 1}</span>
+                <p class="mt-1">{note}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+    }
+    return (
+      <div class="visual grid gap-6 sm:grid-cols-2">
+        <Figure image={block.before} label="Before" />
+        <Figure image={block.after} label="After" />
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .story {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 7vw, 6rem);
+  }
+
+  .chapter {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  @media (width >= 64rem) {
+    .chapter {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+
+    .chapter > h2 {
+      grid-column: 1 / 5;
+    }
+
+    .chapter > .body {
+      grid-column: 5 / 12;
+    }
+  }
+</style>

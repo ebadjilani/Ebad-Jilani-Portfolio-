@@ -1,0 +1,87 @@
+---
+// One image from any source: repository files, Sanity, or an empty frame for
+// sample content on development pages.
+import { Image } from 'astro:assets';
+import { sanityProject } from '../../lib/content/index.ts';
+import { isLocalImage, localImage } from '../../lib/content/picture.ts';
+import type { SiteImage } from '../../lib/content/types.ts';
+import { imageAttributes } from '../../lib/sanity/image.ts';
+
+interface Props {
+  image: SiteImage;
+  sizes: string;
+  /** Use "eager" only for images visible on first load. */
+  loading?: 'lazy' | 'eager' | undefined;
+  priority?: boolean | undefined;
+  class?: string | undefined;
+}
+
+const {
+  image,
+  sizes,
+  loading = 'lazy',
+  priority = false,
+  class: className,
+} = Astro.props;
+
+const local = isLocalImage(image.assetId)
+  ? localImage(image.assetId)
+  : undefined;
+const widths = local
+  ? [360, 560, 800, 1100, 1440, 1800].filter((w) => w < local.width)
+  : [];
+if (local) widths.push(local.width);
+
+const remote =
+  !local && sanityProject && !image.assetId.startsWith('sample:')
+    ? imageAttributes(image, sanityProject, { sizes })
+    : undefined;
+---
+
+{local ? (
+  <Image
+    src={local}
+    alt={image.alt}
+    widths={widths}
+    sizes={sizes}
+    format="webp"
+    quality={78}
+    loading={priority ? 'eager' : loading}
+    fetchpriority={priority ? 'high' : 'auto'}
+    decoding="async"
+    class={className}
+  />
+) : remote ? (
+  <img
+    src={remote.src}
+    srcset={remote.srcset}
+    sizes={remote.sizes}
+    width={remote.width}
+    height={remote.height}
+    alt={remote.alt}
+    loading={loading}
+    decoding="async"
+    class={className}
+  />
+) : (
+  <span
+    role="img"
+    aria-label={image.alt}
+    class:list={['empty', className]}
+    style={`aspect-ratio: ${String(image.width)} / ${String(image.height)}`}
+  >
+    {image.alt}
+  </span>
+)}
+
+<style>
+  .empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    background-color: var(--color-raised);
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+</style>

@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, envField, fontProviders } from 'astro/config';
+import process from 'node:process';
 import { contentGuard } from './integrations/content-guard.mjs';
 import { devOnlyRoutes } from './integrations/dev-only-routes.mjs';
 
@@ -28,6 +29,10 @@ const latin: [string, ...string[]] = [
 // Static output with no adapter. See docs/decisions/0003.
 export default defineConfig({
   output: 'static',
+  // Needed for canonical, sharing and sitemap addresses.
+  ...(process.env['PUBLIC_SITE_URL']
+    ? { site: process.env['PUBLIC_SITE_URL'] }
+    : {}),
   integrations: [devOnlyRoutes(), contentGuard()],
   env: {
     schema: {
@@ -45,6 +50,11 @@ export default defineConfig({
         context: 'server',
         access: 'secret',
         optional: true,
+      }),
+      PUBLIC_ALLOW_INDEXING: envField.boolean({
+        context: 'server',
+        access: 'public',
+        default: false,
       }),
       SANITY_PREVIEW: envField.boolean({
         context: 'server',

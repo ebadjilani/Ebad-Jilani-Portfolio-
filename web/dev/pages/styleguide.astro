@@ -10,34 +10,27 @@ import Tag from '../../src/components/ui/Tag.astro';
 import TextLink from '../../src/components/ui/TextLink.astro';
 import DevLayout from '../DevLayout.astro';
 
-const light = [
-  'paper',
+const colours = [
+  'deep',
+  'canvas',
   'surface',
-  'field',
-  'ink',
+  'raised',
+  'alt',
+  'fg',
   'muted',
+  'subtle',
   'accent',
   'accent-hover',
   'accent-active',
-  'accent-tint',
+  'accent-2',
+  'on-accent',
   'rule',
+  'separator',
   'border',
   'error',
   'error-tint',
   'disabled-bg',
-  'disabled-text',
-];
-
-const dark = [
-  'band',
-  'band-surface',
-  'band-text',
-  'band-muted',
-  'band-accent',
-  'band-accent-hover',
-  'band-accent-active',
-  'band-border',
-  'band-rule',
+  'disabled-fg',
 ];
 
 const type = [
@@ -68,7 +61,7 @@ const variants = ['primary', 'secondary', 'quiet'] as const;
           Colour
         </h2>
         <Grid as="ul" class="mt-8">
-          {[...light, ...dark].map((name) => (
+          {colours.map((name) => (
             <li class="col-span-2 lg:col-span-3">
               <div
                 class="border-border h-16 border"
@@ -118,7 +111,7 @@ const variants = ['primary', 'secondary', 'quiet'] as const;
         </ul>
         <Grid class="mt-8">
           {Array.from({ length: 12 }, (_, index) => (
-            <div class="bg-accent-tint text-data py-4 text-center font-mono">
+            <div class="bg-alt text-data py-4 text-center font-mono">
               {index + 1}
             </div>
           ))}
@@ -126,7 +119,7 @@ const variants = ['primary', 'secondary', 'quiet'] as const;
       </Container>
     </Section>
 
-    {(['paper', 'band'] as const).map((tone) => (
+    {(['canvas', 'band'] as const).map((tone) => (
       <Section tone={tone} aria-labelledby={`actions-${tone}`}>
         <Container>
           <h2 id={`actions-${tone}`} class="text-section">

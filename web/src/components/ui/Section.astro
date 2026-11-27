@@ -2,10 +2,10 @@
 import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'section'> {
-  tone?: 'paper' | 'surface' | 'band';
+  tone?: 'canvas' | 'surface' | 'band';
 }
 
-const { tone = 'paper', class: className, ...rest } = Astro.props;
+const { tone = 'canvas', class: className, ...rest } = Astro.props;
 ---
 
 <section {...rest} class:list={['section', `tone-${tone}`, className]}>

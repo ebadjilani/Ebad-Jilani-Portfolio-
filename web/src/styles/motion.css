@@ -1,0 +1,106 @@
+/*
+ * Entrance and page transitions in CSS, so they need no script and start with
+ * the first paint. Scroll effects live in src/animations/.
+ * Everything here applies only when motion is welcome.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Cross-page fade; unsupported browsers simply navigate. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: leave 180ms var(--ease-standard) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: arrive 360ms var(--ease-out-soft) both;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: var(--duration-transition);
+    animation-timing-function: var(--ease-out-soft);
+  }
+
+  /* Headline words rise out of their own line. */
+  .rise {
+    display: inline-block;
+    animation: rise 900ms var(--ease-out-soft) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 120ms);
+  }
+
+  .enter {
+    animation: enter 800ms var(--ease-out-soft) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  .wordmark-in {
+    animation: wipe 700ms var(--ease-out-soft) both;
+  }
+
+  .orbit-spin {
+    animation: spin var(--orbit-time, 80s) linear infinite;
+    transform-origin: 300px 300px;
+  }
+
+  .orbit-draw {
+    animation: draw 2200ms var(--ease-out-soft) both;
+    stroke-dasharray: 1;
+  }
+
+  .breathe {
+    animation: breathe 6s ease-in-out infinite;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* Starts barely visible, not invisible, so the headline still paints early. */
+@keyframes rise {
+  from {
+    opacity: 0.01;
+    transform: translateY(0.55em);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
