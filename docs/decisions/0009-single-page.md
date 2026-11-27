@@ -1,7 +1,7 @@
 # 0009: One light landing page
 
 - Date: 2026-11-27
-- Status: Implemented on `feature/landing-page`, awaiting review
+- Status: Accepted
 - Replaces: the pages, colours, graphics and motion in decision 0008
 
 ## Reason
