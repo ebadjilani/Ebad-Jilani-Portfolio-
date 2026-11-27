@@ -1,7 +1,7 @@
 # 0007: Shared layouts, homepage and sample content
 
 - Date: 2026-11-27
-- Status: Implemented, awaiting review
+- Status: Accepted; parts amended by decision 0008
 - Amends: the Phase 5 scope in the roadmap
 
 ## Layouts and navigation

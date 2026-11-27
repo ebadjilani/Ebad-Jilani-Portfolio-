@@ -1,57 +1,49 @@
 # Open questions
 
-Nothing here may be published as fact until it is answered.
+The local content was written from the owner's statements, the existing portfolio
+and each project's public website. Confirm it before launch. Nothing unanswered
+may be added as fact.
 
-## Typography
+## Projects
 
-- Will a Helvetica Now web licence be obtained? (See decision 0004.)
+For every project: your involvement, role, tasks, tools, dates, client name,
+whether the live site is your version, and permission to show its name,
+description and screenshots.
 
-## Before Phase 4D (connecting Sanity)
-
-- The site owner will own the Sanity account. Is it created and confirmed?
-- Which pricing plan, and does it cover a portfolio that invites paid work?
-- Is the repository staying private? Review `content-inventory.md` first.
-
-## Before the public homepage can appear
-
-- Site title and description, and supporting headline text
-- At least one confirmed project to feature (three recommended), with captures
-- Services and working principles
-- Short introduction, original portrait, booking link and public contact details
-- Should the homepage also require at least one contact link? Without one, "Get
-  in touch" leads to a heading with no way to make contact.
-
-## Before Phase 7 (work)
-
-For each project: your role, tasks, tools, dates, correct URL, whether the live
-site is your version, and permission to show it.
-
-| Project | Address checked | Specific question |
+| Project | Published address | Specific question |
 | --- | --- | --- |
-| Accelerec | accelerec.com | Public site is WordPress; the card lists Next.js and PostgreSQL. What did you build? |
-| Slumberr | slumberr.com | Footer credits JABstract. What is your connection? |
+| Accelerec | accelerec.com | "Full Stack Developer" comes from the old portfolio. Is it right? The card lists Next.js and PostgreSQL but the public site is WordPress. What did you build? |
+| Slumberr | slumberr.com | Listed as parties and sleepovers, not sleep and wellness. Footer credits JABstract. What is your connection? |
 | Authors Crew | authorscrew.com | Live site is Next.js; the card lists WordPress. Is this your version? |
-| Torrey Trails | torreytrailsrvs.com | Not yet reviewed visually. Live files indicate Astro; the card differs. |
-| Omar Group | omargroup.com | Visible defects and apparent theme demo pages. Fix or capture selectively? |
-| High Standards | highstandardstree.com | On hold: placeholder content. Is "Green Earth" a mock-up of it? |
+| Torrey Trails | torreytrailsrvs.com | Is this the right address? Footer credits JABstract. |
+| Omar Group | omargroup.com | The live site has visible defects and apparent demo pages. Keep it listed? |
+| High Standards | highstandardstree.com | The live site has demo content, including a celebrity-named team. Keep it listed? Is "Green Earth" a mock-up of it? |
 
-`greenearthtreeservices.com` and `myecomxservices.com` did not resolve. Both
-stay excluded unless you supply details.
+Screenshots were captured from the public sites and show their third-party
+content, such as phone numbers and review counts.
 
-## Before Phase 8 (about and experience)
+## Profile and contact
+
+- Approve the headline introduction, expertise, biography and principles.
+- Approve the portrait, taken from the existing portfolio.
+- Confirm the published email address and LinkedIn profile.
+- The old booking link reported an unavailable calendar. Provide a working one
+  or leave it out.
+
+## Missing content
 
 - Employment history, education, skills and CV
+- Testimonials with permission, and measured results
+- Articles
 
-## Before Phase 10 (contact)
+## Services and launch
 
-- Email provider confirmation, sending domain, recipient, privacy wording and
-  how long messages are kept
-
-## Before launch
-
-- Domain, location, analytics provider, deadline and budget
-- Vercel Pro, confirmed Hobby eligibility, or another host
-- Testimonials and measured results, if any
+- Sanity account owner, pricing plan and dataset (Phase 4D)
+- Is the repository staying private? Review `content-inventory.md` first.
+- Domain, hosting plan, analytics, and when to allow search engines
+- A contact form needs an email provider, sending domain, recipient, privacy
+  wording and a retention period.
+- Will a Helvetica Now web licence be obtained? (See decision 0004.)
 
 ## Existing Carrd site
 

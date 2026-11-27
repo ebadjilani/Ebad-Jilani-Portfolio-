@@ -4,10 +4,10 @@ Personal portfolio website, replacing the current Carrd page.
 
 ## Status
 
-Phases 1 to 3, 4A to 4C, 5 and 6 are set up: the design system, Sanity Studio
-schemas, a content layer, shared layouts and the homepage. No Sanity project is
-connected (Phase 4D), so the Studio cannot be opened and the public homepage
-still shows a placeholder.
+The dark portfolio is complete on `feature/dark-portfolio` and awaits review. It
+is not merged, pushed or deployed. Content comes from this repository because no
+Sanity project is connected. Search engines are refused until launch. Facts still
+needing confirmation are in [docs/open-questions.md](docs/open-questions.md).
 
 ## Requirements
 
@@ -50,6 +50,28 @@ Run from the repository root.
 Commit the files `pnpm typegen` changes. CI runs the checks, tests and build
 once the repository has a GitHub remote.
 
+## Pages and content
+
+| Page | Shown when |
+| --- | --- |
+| `/`, `/work`, `/work/[slug]`, `/about`, `/contact` | Now |
+| `/experience` | Confirmed experience exists |
+| `/blog`, `/blog/[slug]` | An article exists |
+
+Local content is in `web/src/lib/content/local/data.ts` and project captures in
+`web/src/assets/projects/`. Only the six slugs in
+`web/src/lib/site/inventory.ts` can be published.
+
+## Environment variables
+
+Copy the names from `.env.example` into `web/.env`. All are optional locally.
+
+| Variable | Effect |
+| --- | --- |
+| `PUBLIC_SITE_URL` | Adds canonical addresses, sharing images and the sitemap |
+| `PUBLIC_ALLOW_INDEXING` | `true` lets search engines in |
+| `PUBLIC_SANITY_PROJECT_ID`, `PUBLIC_SANITY_DATASET` | Switch to CMS content |
+
 The Sanity tools collect usage data unless opted out. To opt out for the current
 terminal:
 
@@ -67,6 +89,9 @@ Available only from `pnpm dev`. Production builds do not contain them.
 | Hero mock-up | http://localhost:4321/dev/hero |
 | Homepage with sample content | http://localhost:4321/dev/home |
 | Homepage with little content | http://localhost:4321/dev/home-minimal |
+| Case study with every block | http://localhost:4321/dev/case-study |
+| Article | http://localhost:4321/dev/article |
+| Experience | http://localhost:4321/dev/experience |
 
 Restart the development server after adding a development page.
 
@@ -81,6 +106,8 @@ Restart the development server after adding a development page.
 | `docs/content-models.md` | Content types and publishing rules |
 | `docs/content-inventory.md` | Public observations about existing projects |
 | `docs/open-questions.md` | Facts and choices still needed |
+| `docs/deployment.md` | Vercel steps, not yet run |
+| `docs/quality-report.md` | Latest check results and measurements |
 
 ## Working rules
 

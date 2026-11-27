@@ -41,7 +41,7 @@ Values go in `web/.env` and `studio/.env`, which Git ignores.
 
 | Situation | Result |
 | --- | --- |
-| No project ID and no dataset | Build succeeds with a warning and no content |
+| No project ID and no dataset | Build uses the local content in `web/src/lib/content/local/` |
 | Only one of them | Build fails |
 | `SANITY_PREVIEW=true` during a build | Build fails |
 | The read token appears in the output | Build fails and the output is deleted |
@@ -49,8 +49,9 @@ Values go in `web/.env` and `studio/.env`, which Git ignores.
 | Optional content is empty | The value is omitted |
 | Sanity cannot be reached | The client retries briefly, then the build fails |
 
-No page reads content yet. Pages start using it in Phase 6, and production must
-require configuration before launch.
+Both sources pass the same validation, and both accept only the approved project
+slugs. To move to Sanity, enter the local content in the Studio first: configuring
+Sanity replaces local content completely.
 
 ## Types and validation
 
@@ -63,7 +64,8 @@ validates again.
 
 ## Images
 
-Image URLs come from Sanity's image service, with responsive widths, crop and
+Local images use `local:` identifiers and are processed by Astro. For CMS content,
+image URLs come from Sanity's image service, with responsive widths, crop and
 hotspot. Dimensions and a blurred placeholder come from asset metadata.
 
 ## Draft preview (Phase 4E)

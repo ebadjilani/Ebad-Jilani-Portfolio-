@@ -9,7 +9,7 @@ facts empty; never enter placeholder text.
 | --- | --- |
 | `siteSettings`, `homePage`, `aboutPage` | One each |
 | `project`, `experience`, `skill`, `testimonial` | Many |
-| `blogArticle` | Phase 9 |
+| `blogArticle` | Many |
 
 ### siteSettings
 
@@ -39,11 +39,13 @@ facts empty; never enter placeholder text.
 | `title`, `slug` | Required. Slug unique, lowercase with hyphens; `dev` is reserved |
 | `shortDescription` | Required, 160 characters at most |
 | `fullDescription` | Optional rich text |
-| `category` | Required: SaaS, business website, corporate, hospitality, other |
+| `category` | Required: SaaS, business website, corporate, hospitality, events, publishing, home services, other |
 | `coverImage` | Required |
+| `mobileImage` | Optional phone capture |
+| `accent` | Optional hex colour |
 | `client`, `clientApproved` | A client name needs approval |
 | `industry` | Optional |
-| `myRole` | Required |
+| `myRole` | Optional; needs `roleConfirmed` |
 | `technologies` | Skill references |
 | `duration` | `startDate`, `endDate`, `ongoing`, `note` |
 | `story` | Optional blocks |
@@ -52,11 +54,20 @@ facts empty; never enter placeholder text.
 | `agencyCredit` | Optional |
 | `featured`, `order` | Control homepage selection and order |
 | `visibility` | `listed` or `hidden` |
-| `roleConfirmed`, `permissionGranted` | Both must be true |
+| `roleConfirmed` | Must be true when a role is entered |
+| `permissionGranted` | Must be true |
 | `seo` | Falls back to title and summary |
 
 `hidden` removes a project from the website, but it remains publicly readable.
 Unpublish to withdraw it.
+
+Only the slugs in `web/src/lib/site/inventory.ts` are accepted by the website.
+
+### blogArticle
+
+`title`, `slug`, `excerpt` (200 characters at most), `body` (rich text and code
+blocks) and `publishedAt`. Optional: `coverImage`, `author`, `updatedAt`,
+`categories`, `tags`, `relatedProjects`, `seo`.
 
 ### experience
 
@@ -90,7 +101,7 @@ A project has a case study when `story` has content.
 
 | Block | Covers |
 | --- | --- |
-| `storyText` | Overview, problem, context, contribution, approach, implementation, challenge, solution, lesson |
+| `storyText` | Overview, problem, context, features, identity, contribution, approach, implementation, challenge, solution, lesson |
 | `storyResults` | Entries with `statement`, `basis` and `confirmed`, all required |
 | `storyImage` | One image |
 | `storyGallery` | Two or more images |
