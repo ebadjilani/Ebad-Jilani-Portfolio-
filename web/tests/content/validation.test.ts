@@ -68,7 +68,6 @@ describe('invalid required data', () => {
       'shortDescription',
       'category',
       'coverImage',
-      'myRole',
     ]) {
       rejects({ [field]: null }, new RegExp(`- ${field}:`));
     }
@@ -76,6 +75,9 @@ describe('invalid required data', () => {
 
   it('rejects unconfirmed role or permission', () => {
     rejects({ roleConfirmed: false }, /roleConfirmed: must be confirmed/);
+    assert.doesNotThrow(() =>
+      check({ ...rawProject, myRole: null, roleConfirmed: false }),
+    );
     rejects({ permissionGranted: null }, /permissionGranted: must be/);
   });
 

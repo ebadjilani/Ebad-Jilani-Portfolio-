@@ -1,4 +1,5 @@
 // The content getters, independent of where results come from.
+import { isApprovedProject } from '../site/inventory.ts';
 import * as queries from '../sanity/queries.ts';
 import { ContentFetchError, ContentValidationError } from './errors.ts';
 import * as map from './mappers.ts';
@@ -10,7 +11,19 @@ export type Fetcher = (
 ) => Promise<unknown>;
 
 /** Pass `null` when no CMS is configured: every getter returns nothing. */
-export function createContent(fetcher: Fetcher | null) {
+export function createContent(
+  fetcher: Fetcher | null,
+  /** Only these project addresses may be published. */
+  approved: (slug: string) => boolean = isApprovedProject,
+) {
+  function assertApproved(slug: string) {
+    if (!approved(slug)) {
+      throw new ContentValidationError('project', slug, [
+        'slug: not one of the approved portfolio projects',
+      ]);
+    }
+  }
+
   async function run(
     what: string,
     query: string,
@@ -88,6 +101,7 @@ export function createContent(fetcher: Fetcher | null) {
         parser(schemas.projectCard, 'project'),
         map.toProjectCard,
       );
+      projects.forEach(({ slug }) => assertApproved(slug));
       const seen = new Set<string>();
       for (const { slug } of projects) {
         if (seen.has(slug)) {
@@ -120,6 +134,14 @@ export function createContent(fetcher: Fetcher | null) {
         queries.skillsQuery,
         parser(schemas.skill, 'skill'),
         map.toSkill,
+      ),
+    /** Newest first. */
+    getPosts: () =>
+      many(
+        'articles',
+        queries.postsQuery,
+        parser(schemas.post, 'blogArticle'),
+        map.toPost,
       ),
     getTestimonials: () =>
       many(

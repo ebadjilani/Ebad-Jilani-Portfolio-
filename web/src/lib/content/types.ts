@@ -81,7 +81,14 @@ export interface AboutPage {
 }
 
 export type ProjectCategory =
-  'saas' | 'business-website' | 'corporate' | 'hospitality' | 'other';
+  | 'events'
+  | 'publishing'
+  | 'home-services'
+  | 'saas'
+  | 'business-website'
+  | 'corporate'
+  | 'hospitality'
+  | 'other';
 
 export interface Duration {
   startDate?: string | undefined;
@@ -96,12 +103,15 @@ export interface ProjectCard {
   shortDescription: string;
   category: ProjectCategory;
   coverImage: SiteImage;
+  mobileImage?: SiteImage | undefined;
+  accent?: string | undefined;
   client?: string | undefined;
   industry?: string | undefined;
-  myRole: string;
+  myRole?: string | undefined;
   duration?: Duration | undefined;
   featured: boolean;
   order?: number | undefined;
+  liveUrl?: string | undefined;
   hasCaseStudy: boolean;
 }
 
@@ -109,6 +119,8 @@ export type StorySection =
   | 'overview'
   | 'problem'
   | 'context'
+  | 'features'
+  | 'identity'
   | 'contribution'
   | 'approach'
   | 'implementation'
@@ -144,7 +156,6 @@ export interface Project extends ProjectCard {
   technologies: Technology[];
   story: StoryBlock[];
   relatedProjects: ProjectReference[];
-  liveUrl?: string | undefined;
   urlCheckedOn?: string | undefined;
   agencyCredit?: string | undefined;
   seo: Seo;
@@ -179,4 +190,26 @@ export interface Testimonial {
   image?: SiteImage | undefined;
   project?: ProjectReference | undefined;
   receivedOn?: string | undefined;
+}
+
+export interface CodeBlock {
+  _type: 'codeBlock';
+  _key: string;
+  language?: string | undefined;
+  code: string;
+}
+
+export interface Post {
+  title: string;
+  slug: string;
+  excerpt: string;
+  coverImage?: SiteImage | undefined;
+  body: (RichTextBlock | CodeBlock)[];
+  author?: string | undefined;
+  publishedAt: string;
+  updatedAt?: string | undefined;
+  categories: string[];
+  tags: string[];
+  relatedProjects: ProjectReference[];
+  seo: Seo;
 }

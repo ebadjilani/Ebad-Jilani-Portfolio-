@@ -6,10 +6,9 @@ import {
   SANITY_PREVIEW,
 } from 'astro:env/server';
 import { createSanityClient } from '../sanity/client.ts';
-import { imageAttributes } from '../sanity/image.ts';
 import { readSanityConfig } from '../sanity/config.ts';
+import { localFetcher } from './local/fetcher.ts';
 import { createContent } from './source.ts';
-import type { SiteImage } from './types.ts';
 
 const config = readSanityConfig(
   {
@@ -23,6 +22,11 @@ const config = readSanityConfig(
 
 const client = config.configured ? createSanityClient(config) : null;
 
+/** Sanity once configured; until then the content kept in this repository. */
+export const sanityProject = config.configured
+  ? { projectId: config.projectId, dataset: config.dataset }
+  : undefined;
+
 export const {
   getSiteSettings,
   getHomePage,
@@ -32,14 +36,11 @@ export const {
   getExperience,
   getSkills,
   getTestimonials,
+  getPosts,
 } = createContent(
-  client ? (query, params) => client.fetch<unknown>(query, params) : null,
+  client
+    ? (query, params) => client.fetch<unknown>(query, params)
+    : localFetcher,
 );
-
-/** Image attributes for published content; nothing without a CMS. */
-export function getImageAttributes(image: SiteImage, sizes: string) {
-  if (!config.configured) return undefined;
-  return imageAttributes(image, config, { sizes });
-}
 
 export type * from './types.ts';

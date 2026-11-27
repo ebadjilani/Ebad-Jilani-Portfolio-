@@ -14,7 +14,11 @@ import {
 } from './fixtures.ts';
 
 /** A stand-in for the CMS: no network. */
-const returning = (value: unknown) => createContent(async () => value);
+const returning = (value: unknown) =>
+  createContent(
+    async () => value,
+    () => true,
+  );
 
 describe('without a configured CMS', () => {
   const content = createContent(null);

@@ -1,22 +1,21 @@
-// Selects published content for the homepage. Pure: nothing is invented, and an
-// empty value stays empty.
+// Selects published content for pages. Pure: nothing is invented, and an empty
+// value stays empty.
 import type {
   AboutPage,
   Duration,
   Experience,
   HomePage,
+  Post,
   ProjectCard,
-  SiteImage,
   SiteSettings,
   Testimonial,
 } from '../content/types.ts';
-import type { ImageAttributes } from '../sanity/image.ts';
+import { buildChrome, contactLinks } from './chrome.ts';
 import {
   projectHref,
   resolveHref,
-  resolveNavigation,
+  siteRoutes,
   type LinkContext,
-  type NavItem,
 } from './navigation.ts';
 
 export interface HomeContent {
@@ -26,6 +25,7 @@ export interface HomeContent {
   projects: ProjectCard[];
   experience: Experience[];
   testimonials: Testimonial[];
+  posts?: Post[] | undefined;
 }
 
 export type ReadyContent = HomeContent & {
@@ -52,11 +52,15 @@ export function selectFeatured(projects: ProjectCard[]): ProjectCard[] {
     .slice(0, featuredLimit);
 }
 
-/** The homepage needs settings, a headline and one featured project. */
+/**
+ * The homepage needs settings, a headline, a featured project and a way to make
+ * contact.
+ */
 export function isHomeReady(content: HomeContent): content is ReadyContent {
   return Boolean(
     content.settings &&
     content.home &&
+    contactLinks(content.settings).length > 0 &&
     selectFeatured(content.projects).length > 0,
   );
 }
@@ -69,99 +73,95 @@ export function projectYear(duration: Duration | undefined) {
   return end ?? start;
 }
 
-export function contactLinks(settings: SiteSettings): NavItem[] {
-  const { email, bookingUrl } = settings.contact;
-  return [
-    ...(email ? [{ label: 'Email', href: `mailto:${email}` }] : []),
-    ...(bookingUrl ? [{ label: 'Book a call', href: bookingUrl }] : []),
-    ...settings.socialLinks.map(({ platform, url }) => ({
-      label: platform,
-      href: url,
-    })),
-  ];
+/** The pages that exist for this content. */
+export function routesFor(content: HomeContent): string[] {
+  return siteRoutes({
+    site: Boolean(content.settings),
+    work: content.projects.length > 0,
+    experience: content.experience.length > 0,
+    writing: (content.posts?.length ?? 0) > 0,
+  });
 }
+
+export function toCard(project: ProjectCard, routes: readonly string[]) {
+  return {
+    slug: project.slug,
+    title: project.title,
+    summary: project.shortDescription,
+    role: project.myRole,
+    industry: project.industry,
+    year: projectYear(project.duration),
+    href: projectHref(project.slug, routes),
+    liveUrl: project.liveUrl,
+    accent: project.accent,
+    image: project.coverImage,
+    phone: project.mobileImage,
+  };
+}
+
+export type CardModel = ReturnType<typeof toCard>;
 
 export interface HomeOptions {
   homePath: string;
-  routes?: readonly string[] | undefined;
-  /** Prepares image attributes, or nothing when images are unavailable. */
-  image: (image: SiteImage, sizes: string) => ImageAttributes | undefined;
+  /** Pages available to link to. Sample pages pass only the homepage. */
+  routes: readonly string[];
 }
 
 export function buildHome(content: ReadyContent, options: HomeOptions) {
   const { settings, home, about } = content;
-  const { homePath, routes, image } = options;
+  const { homePath, routes } = options;
 
   const featured = selectFeatured(content.projects);
   const services = home.services;
   const principles = about?.principles ?? [];
-  const current = content.experience.find((item) => item.current);
-  const portrait = about?.portrait
-    ? image(about.portrait, '(min-width: 64rem) 25vw, 100vw')
-    : undefined;
-  const hasAbout = Boolean(about?.introduction || portrait || current);
+  const experience = content.experience;
   const testimonials = content.testimonials;
+  const posts = (content.posts ?? []).slice(0, 3);
+  const hasIntroduction = Boolean(about?.introduction || about?.portrait);
 
   const sections = new Set(
     [
       featured.length > 0 && 'work',
-      services.length > 0 && 'services',
+      hasIntroduction && 'about',
+      services.length > 0 && 'expertise',
+      experience.length > 0 && 'experience',
       principles.length > 0 && 'approach',
-      hasAbout && 'about',
-      current && 'experience',
       testimonials.length > 0 && 'testimonials',
+      posts.length > 0 && 'writing',
       'contact',
     ].filter((id): id is string => typeof id === 'string'),
   );
-  const context: LinkContext = {
-    homePath,
-    sections,
-    ...(routes ? { routes } : {}),
+  const context: LinkContext = { homePath, sections, routes };
+  const link = (label: string, href: string) => {
+    const resolved = resolveHref(href, context);
+    return resolved ? { label, href: resolved } : undefined;
   };
-
-  const link = (source: { label: string; href: string }) => {
-    const href = resolveHref(source.href, context);
-    return href ? { label: source.label, href } : undefined;
-  };
-  const contacts = contactLinks(settings);
-  const contact = link(settings.cta.contact);
-  const defaultImage = settings.defaultSeo.image;
+  /** A link to a real page, never back to the section it sits in. */
+  const page = (label: string, href: string) =>
+    routes.includes(href) ? { label, href } : undefined;
 
   return {
+    ...buildChrome(settings, context),
     meta: {
       title: settings.defaultSeo.title ?? settings.title,
       description: settings.defaultSeo.description ?? settings.description,
-      image: defaultImage ? image(defaultImage, '1200px')?.src : undefined,
+      image: settings.defaultSeo.image,
     },
-    wordmark: { text: settings.wordmark.text, href: homePath },
-    navigation: resolveNavigation(context),
-    contact,
-    contacts,
     hero: {
       headline: home.headline,
       intro: home.intro,
-      action: link(settings.cta.primary),
+      title: settings.professionalTitle,
+      action: link(settings.cta.primary.label, settings.cta.primary.href),
     },
-    contactSection: {
-      heading: settings.cta.contact.label,
-      // A link back to this same section would do nothing.
-      links: [
-        ...(contact && contact.href !== `${homePath}#contact` ? [contact] : []),
-        ...contacts.filter((item) => item.href !== contact?.href),
-      ],
-    },
-    projects: featured.map((project, index) => ({
-      title: project.title,
-      summary: project.shortDescription,
-      role: project.myRole,
-      industry: project.industry,
-      year: projectYear(project.duration),
-      href: projectHref(project.slug, routes),
-      image: image(
-        project.coverImage,
-        index === 0 ? '100vw' : '(min-width: 40rem) 50vw, 100vw',
-      ),
-    })),
+    projects: featured.map((project) => toCard(project, routes)),
+    allWork: page('View all work', '/work'),
+    introduction: hasIntroduction
+      ? {
+          text: about?.introduction,
+          portrait: about?.portrait,
+          more: page('More about me', '/about'),
+        }
+      : undefined,
     services: services.map((service) => ({
       title: service.title,
       summary: service.summary,
@@ -170,20 +170,24 @@ export function buildHome(content: ReadyContent, options: HomeOptions) {
         href: projectHref(related.slug, routes),
       })),
     })),
+    experience: experience.map((item) => ({
+      position: item.position,
+      company: item.company,
+      start: item.startDate?.slice(0, 4),
+      end: item.current ? 'Present' : item.endDate?.slice(0, 4),
+      description: item.description,
+    })),
     principles,
-    about: hasAbout
-      ? {
-          introduction: about?.introduction,
-          portrait,
-          role: current
-            ? { position: current.position, company: current.company }
-            : undefined,
-        }
-      : undefined,
     testimonials: testimonials.map((item) => ({
       quote: item.quote,
       name: item.clientName,
       affiliation: [item.position, item.company].filter(Boolean).join(', '),
+    })),
+    posts: posts.map((post) => ({
+      title: post.title,
+      excerpt: post.excerpt,
+      date: post.publishedAt.slice(0, 10),
+      href: routes.includes('/blog') ? `/blog/${post.slug}` : undefined,
     })),
   };
 }

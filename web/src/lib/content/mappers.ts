@@ -83,12 +83,15 @@ export function toProjectCard(
     shortDescription: source.shortDescription,
     category: source.category,
     coverImage: toImage(source.coverImage),
+    mobileImage: maybeImage(source.mobileImage),
+    accent: source.accent,
     client: source.client,
     industry: source.industry,
     myRole: source.myRole,
     duration: source.duration,
     featured: source.featured,
     order: source.order,
+    liveUrl: source.liveUrl,
     hasCaseStudy: source.hasCaseStudy,
   };
 }
@@ -150,7 +153,6 @@ export function toProject(source: Out<typeof schemas.project>): site.Project {
     technologies: source.technologies,
     story: source.story.map(toStoryBlock),
     relatedProjects: toReferences(source.relatedProjects),
-    liveUrl: source.liveUrl,
     urlCheckedOn: source.urlCheckedOn,
     agencyCredit: source.agencyCredit,
     seo: toSeo(source.seo),
@@ -177,5 +179,14 @@ export function toTestimonial(
     ...omit(source, 'permissionGranted'),
     image: maybeImage(source.image),
     project: source.project ? toReferences([source.project])[0] : undefined,
+  };
+}
+
+export function toPost(source: Out<typeof schemas.post>): site.Post {
+  return {
+    ...source,
+    coverImage: maybeImage(source.coverImage),
+    relatedProjects: toReferences(source.relatedProjects),
+    seo: toSeo(source.seo),
   };
 }

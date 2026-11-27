@@ -169,6 +169,9 @@ const projectCardShape = {
   }),
   shortDescription: text.max(160),
   category: z.enum([
+    'events',
+    'publishing',
+    'home-services',
     'saas',
     'business-website',
     'corporate',
@@ -176,16 +179,22 @@ const projectCardShape = {
     'other',
   ]),
   coverImage: image,
+  mobileImage: optionalImage,
+  accent: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .optional(),
   client: text.optional(),
   clientApproved: z.boolean().optional(),
   industry: text.optional(),
-  myRole: text,
+  myRole: text.optional(),
   duration: duration.optional(),
   featured: z.boolean().default(false),
   order: z.number().optional(),
   visibility: z.enum(['listed', 'hidden']).default('listed'),
-  roleConfirmed: confirmed,
+  roleConfirmed: z.boolean().optional(),
   permissionGranted: confirmed,
+  liveUrl: secureUrl.optional(),
   hasCaseStudy: z.boolean().default(false),
 };
 
@@ -199,9 +208,17 @@ const clientIssue = {
   path: ['clientApproved'],
 };
 
+const confirmedRole = (value: {
+  myRole?: string | undefined;
+  roleConfirmed?: boolean | undefined;
+}) => value.myRole === undefined || value.roleConfirmed === true;
+
+const roleIssue = { error: 'must be confirmed', path: ['roleConfirmed'] };
+
 export const projectCard = z
   .object(projectCardShape)
-  .refine(approvedClient, clientIssue);
+  .refine(approvedClient, clientIssue)
+  .refine(confirmedRole, roleIssue);
 
 const key = { _key: text };
 
@@ -213,6 +230,8 @@ export const storyBlock = z.discriminatedUnion('_type', [
       'overview',
       'problem',
       'context',
+      'features',
+      'identity',
       'contribution',
       'approach',
       'implementation',
@@ -261,12 +280,12 @@ export const project = z
     technologies: list(technology),
     story: list(storyBlock),
     relatedProjects: list(projectReference),
-    liveUrl: secureUrl.optional(),
     urlCheckedOn: date.optional(),
     agencyCredit: text.optional(),
     seo: seo.default({}),
   })
-  .refine(approvedClient, clientIssue);
+  .refine(approvedClient, clientIssue)
+  .refine(confirmedRole, roleIssue);
 
 export const experience = z
   .object({
@@ -310,6 +329,32 @@ export const testimonial = z.object({
   project: projectReference.optional(),
   receivedOn: date.optional(),
   permissionGranted: confirmed,
+});
+
+const codeBlock = z.object({
+  _type: z.literal('codeBlock'),
+  _key: text,
+  language: text.optional(),
+  code: text,
+});
+
+export const post = z.object({
+  title: text,
+  slug: text,
+  excerpt: text.max(200),
+  coverImage: optionalImage,
+  body: z
+    .array(
+      z.discriminatedUnion('_type', [richText.unwrap().element, codeBlock]),
+    )
+    .min(1),
+  author: text.optional(),
+  publishedAt: text,
+  updatedAt: text.optional(),
+  categories: list(text),
+  tags: list(text),
+  relatedProjects: list(projectReference),
+  seo: seo.default({}),
 });
 
 /** Validates one raw document, naming it and each failing field. */

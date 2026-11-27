@@ -2,18 +2,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ProjectCard } from '../../src/lib/content/types.ts';
+import { contactLinks } from '../../src/lib/site/chrome.ts';
 import {
   buildHome,
-  contactLinks,
   isHomeReady,
   projectYear,
+  routesFor,
   selectFeatured,
   type HomeContent,
   type ReadyContent,
 } from '../../src/lib/site/home.ts';
 
 const image = {
-  assetId: 'image-test-100x100-jpg',
+  assetId: 'sample:t',
   alt: 't',
   width: 1,
   height: 1,
@@ -25,7 +26,6 @@ const project = (title: string, extra: Partial<ProjectCard> = {}) => ({
   shortDescription: 'd',
   category: 'other' as const,
   coverImage: image,
-  myRole: 'r',
   featured: true,
   hasCaseStudy: false,
   ...extra,
@@ -37,7 +37,7 @@ const ready: ReadyContent = {
     description: 'Description',
     wordmark: { text: 'Name' },
     socialLinks: [],
-    contact: {},
+    contact: { email: 'someone@example.com' },
     defaultSeo: {},
     cta: {
       primary: { label: 'Work', href: '/work' },
@@ -50,8 +50,8 @@ const ready: ReadyContent = {
   testimonials: [],
 };
 
-const build = (content: ReadyContent = ready) =>
-  buildHome(content, { homePath: '/', image: () => undefined });
+const build = (content: ReadyContent = ready, routes = ['/']) =>
+  buildHome(content, { homePath: '/', routes });
 
 describe('featured projects', () => {
   it('keeps featured ones, ordered, then by title, at most four', () => {
@@ -71,15 +71,20 @@ describe('featured projects', () => {
 });
 
 describe('readiness', () => {
-  it('needs settings, a home page and a featured project', () => {
+  it('needs settings, a home page, a featured project and a contact', () => {
     assert.ok(isHomeReady(ready));
     const incomplete: HomeContent[] = [
       { ...ready, settings: undefined },
       { ...ready, home: undefined },
       { ...ready, projects: [] },
       { ...ready, projects: [project('x', { featured: false })] },
+      { ...ready, settings: { ...ready.settings, contact: {} } },
     ];
     for (const content of incomplete) assert.ok(!isHomeReady(content));
+  });
+
+  it('decides which pages exist', () => {
+    assert.deepEqual(routesFor(ready), ['/', '/about', '/contact', '/work']);
   });
 });
 
@@ -89,29 +94,43 @@ describe('empty content', () => {
   it('omits sections and the navigation that would point to them', () => {
     assert.deepEqual(model.services, []);
     assert.deepEqual(model.principles, []);
-    assert.equal(model.about, undefined);
+    assert.deepEqual(model.experience, []);
+    assert.deepEqual(model.posts, []);
+    assert.equal(model.introduction, undefined);
     assert.deepEqual(model.testimonials, []);
     assert.deepEqual(model.navigation, [{ label: 'Work', href: '/#work' }]);
   });
 
-  it('invents no supporting text or contact details', () => {
+  it('invents no supporting text', () => {
     assert.equal(model.hero.intro, undefined);
-    assert.deepEqual(model.contacts, []);
-    assert.deepEqual(model.contactSection.links, []);
-    assert.equal(model.contactSection.heading, 'Contact');
+    assert.equal(model.hero.title, undefined);
+    assert.equal(model.projects[0]?.role, undefined);
+    assert.equal(model.projects[0]?.year, undefined);
   });
 
-  it('gives cards no link or year until they exist', () => {
+  it('links to no page that does not exist', () => {
     assert.equal(model.projects[0]?.href, undefined);
-    assert.equal(model.projects[0]?.year, undefined);
+    assert.equal(model.allWork, undefined);
   });
 });
 
 describe('links', () => {
-  it('point calls to action at homepage sections for now', () => {
+  it('point to homepage sections without pages', () => {
     const model = build();
     assert.equal(model.hero.action?.href, '/#work');
     assert.equal(model.contact?.href, '/#contact');
+    assert.deepEqual(
+      model.contactSection.links.map((link) => link.label),
+      ['Email'],
+    );
+  });
+
+  it('point to pages once they exist', () => {
+    const model = build(ready, ['/', '/work', '/contact']);
+    assert.equal(model.hero.action?.href, '/work');
+    assert.equal(model.allWork?.href, '/work');
+    assert.equal(model.projects[0]?.href, '/work/one');
+    assert.equal(model.contact?.href, '/contact');
   });
 
   it('drop an action that would lead nowhere', () => {
@@ -128,21 +147,22 @@ describe('links', () => {
     assert.equal(model.hero.action, undefined);
   });
 
-  it('offer Experience only with a current role', () => {
-    const role = {
-      company: 'c',
-      position: 'p',
-      current: false,
-      responsibilities: [],
-      technologies: [],
-      projects: [],
-    };
-    assert.equal(build({ ...ready, experience: [role] }).about, undefined);
+  it('show confirmed experience with only the dates known', () => {
     const model = build({
       ...ready,
-      experience: [{ ...role, current: true }],
+      experience: [
+        {
+          company: 'c',
+          position: 'p',
+          current: true,
+          responsibilities: [],
+          technologies: [],
+          projects: [],
+        },
+      ],
     });
-    assert.deepEqual(model.about?.role, { position: 'p', company: 'c' });
+    assert.equal(model.experience[0]?.start, undefined);
+    assert.equal(model.experience[0]?.end, 'Present');
     assert.ok(model.navigation.some((item) => item.href === '/#experience'));
   });
 
@@ -150,7 +170,6 @@ describe('links', () => {
     assert.deepEqual(
       contactLinks({
         ...ready.settings,
-        contact: { email: 'someone@example.com' },
         socialLinks: [{ platform: 'Profile', url: 'https://example.com' }],
       }),
       [
