@@ -1,7 +1,7 @@
 # 0010: Warm editorial design
 
-Status: Built on `feature/warm-editorial`. Awaiting approval to merge into
-`main`. Replaces the visual design in decision 0009; the single page stays.
+Status: Accepted. Replaces the visual design in decision 0009; the single page
+stays.
 
 ## Decision
 
