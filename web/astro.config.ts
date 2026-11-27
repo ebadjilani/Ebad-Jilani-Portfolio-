@@ -65,17 +65,36 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
+      name: 'Instrument Sans',
+      cssVariable: '--font-instrument-sans',
       fallbacks: ['sans-serif'],
       options: {
         variants: [
           {
             src: [
-              '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+              '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2',
             ],
-            weight: '100 900',
+            weight: '400 700',
             style: 'normal',
+            display: 'swap',
+            unicodeRange: latin,
+          },
+        ],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: 'Instrument Serif',
+      cssVariable: '--font-instrument-serif',
+      fallbacks: ['serif'],
+      options: {
+        variants: [
+          {
+            src: [
+              '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2',
+            ],
+            weight: '400',
+            style: 'italic',
             display: 'swap',
             unicodeRange: latin,
           },

@@ -8,6 +8,7 @@ export const homePage = defineType({
     defineField({
       name: 'headline',
       type: 'string',
+      description: 'Put words between *asterisks* to set them in italics.',
       validation: (rule) => rule.required(),
     }),
     defineField({ name: 'intro', type: 'text', rows: 3 }),

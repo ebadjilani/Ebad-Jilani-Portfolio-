@@ -1,5 +1,6 @@
 ---
-// Links to sections of the same page, so no menu or script is needed.
+// A floating pill of links to sections of this page. No menu is needed: the
+// narrowest screens show the three that matter most.
 import type { LinkItem } from '../../lib/site/page.ts';
 
 interface Props {
@@ -8,71 +9,116 @@ interface Props {
 }
 
 const { name, links } = Astro.props;
+const initials = name
+  .split(/\s+/)
+  .map((word) => word.charAt(0))
+  .join('')
+  .slice(0, 2);
+// Hidden on small screens.
+const secondary = ['#top', '#expertise'];
 ---
 
 <header>
-  <div class="wrap bar">
-    <a class="name" href="#main">
-      {name}
+  <nav aria-label="Main">
+    <a class="mark" href="#top">
+      <span class="disc">{initials}</span>
+      <span class="sr-only">, {name}, back to the top</span>
     </a>
-    <nav aria-label="Main">
-      <ul>
-        {links.map((link) => (
-          <li>
-            <a href={link.href}>{link.label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </div>
+    <ul>
+      {links.map((link) => (
+        <li class:list={{ wide: secondary.includes(link.href) }}>
+          <a href={link.href} data-nav>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
 </header>
 
 <style>
   header {
-    position: sticky;
+    position: fixed;
     z-index: 10;
-    top: 0;
-    border-bottom: 1px solid var(--color-rule);
-    background-color: var(--color-canvas);
-  }
-
-  .bar {
+    inset: 0.875rem 0 auto;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    column-gap: 1rem;
-    min-height: 4rem;
-  }
-
-  a {
-    display: inline-flex;
-    align-items: center;
     justify-content: center;
-    min-width: var(--size-control);
-    min-height: var(--size-control);
+    padding-inline: 0.75rem;
+    pointer-events: none;
   }
 
-  .name {
+  nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.25rem, 2vw, 1.5rem);
+    padding: 0.375rem 0.5rem 0.375rem 0.375rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(16px) saturate(1.4);
+    pointer-events: auto;
+  }
+
+  .mark {
+    display: grid;
+    flex: none;
+    width: var(--size-control);
+    height: var(--size-control);
+    place-items: center;
+  }
+
+  .disc {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-size: var(--text-label);
     font-weight: 600;
-    letter-spacing: -0.015em;
-    white-space: nowrap;
   }
 
   ul {
     display: flex;
-    gap: clamp(0.5rem, 3vw, 2rem);
+    align-items: center;
+    gap: 0.125rem;
   }
 
-  nav a {
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--size-control);
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-pill);
     color: var(--color-muted);
     font-size: var(--text-small);
-    font-weight: 500;
+    transition:
+      color 200ms,
+      background-color 200ms;
+  }
+
+  ul a[aria-current='true'] {
+    background-color: var(--color-paper);
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .wide {
+      display: block;
+    }
   }
 
   @media (hover: hover) {
-    nav a:hover {
-      color: var(--color-accent);
+    ul a:hover {
+      color: var(--color-fg);
     }
   }
 </style>

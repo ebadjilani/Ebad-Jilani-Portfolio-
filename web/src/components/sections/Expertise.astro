@@ -1,0 +1,156 @@
+---
+// A numbered index of what the owner does. Tools appear only once confirmed in
+// content; the line about this website describes this repository.
+import type { PageModel } from '../../lib/site/page.ts';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+interface Props {
+  services: PageModel['services'];
+  skills: PageModel['skills'];
+}
+
+const { services, skills } = Astro.props;
+const tools = skills.length
+  ? { label: 'Technologies', names: skills }
+  : {
+      label: 'This website is built with',
+      names: ['Astro', 'TypeScript', 'Tailwind CSS', 'GSAP'],
+    };
+---
+
+<section id="expertise" aria-labelledby="expertise-heading">
+  <div class="wrap">
+    <SectionHeading
+      id="expertise"
+      eyebrow="Expertise"
+      title="What I *work on*"
+      text="From the interface to the data behind it, including content-managed sites on WordPress."
+    />
+    <ol class="rows">
+      {services.map((service, index) => (
+        <li data-reveal>
+          <p class="number" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </p>
+          <h3 class="text-title">{service.title}</h3>
+          <p class="summary">{service.summary}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="tools" data-reveal>
+      <p class="label" id="tools-label">
+        {tools.label}
+      </p>
+      <ul aria-labelledby="tools-label">
+        {tools.names.map((name) => (
+          <li>{name}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--space-section);
+  }
+
+  .rows {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .rows li {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem 0;
+    padding-block: 2rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* A wash of light follows the pointer from row to row. */
+  .rows li::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(var(--space-gutter) * -0.5);
+    border-radius: var(--radius-base);
+    background: linear-gradient(to right, var(--color-blush), transparent 85%);
+    content: '';
+    opacity: 0;
+    scale: 0.96 1;
+    transform-origin: left;
+    transition:
+      opacity 400ms,
+      scale 600ms var(--ease-settle);
+  }
+
+  .number {
+    color: var(--color-accent-ink);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
+  }
+
+  .summary {
+    grid-column: 2;
+    max-width: 46ch;
+    color: var(--color-muted);
+  }
+
+  h3 {
+    transition: translate 500ms var(--ease-settle);
+  }
+
+  .tools {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .label {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  .tools ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-title);
+    font-style: italic;
+  }
+
+  @media (hover: hover) {
+    .rows li:hover::before {
+      opacity: 1;
+      scale: 1;
+    }
+
+    .rows li:hover h3 {
+      translate: 0.375rem 0;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .rows li {
+      grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 2rem;
+    }
+
+    .summary {
+      grid-column: 3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rows li::before,
+    h3 {
+      transition: none;
+    }
+  }
+</style>

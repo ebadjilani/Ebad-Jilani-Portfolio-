@@ -1,66 +1,90 @@
 ---
+// A large statement that lights up as it is read, then the story behind it.
 import type { PageModel } from '../../lib/site/page.ts';
 import RichText from '../content/RichText.astro';
-import Split from './Split.astro';
+import Accent from '../ui/Accent.astro';
+import Badge from '../ui/Badge.astro';
 
-type Props = NonNullable<PageModel['about']>;
+type Props = Pick<
+  NonNullable<PageModel['about']>,
+  'introduction' | 'biography'
+>;
 
-const { introduction, biography, principles } = Astro.props;
+const { introduction, biography } = Astro.props;
 ---
 
-<Split id="about" title="About">
-  {introduction && <p class="lead">{introduction}</p>}
-  {biography.length > 0 && <RichText value={biography} />}
-  {principles.length > 0 && (
-    <>
-      <h3 class="text-title how">How I work</h3>
-      <dl>
-        {principles.map((principle) => (
-          <div>
-            <dt>{principle.title}</dt>
-            <dd>{principle.text}</dd>
-          </div>
-        ))}
-      </dl>
-    </>
-  )}
-</Split>
+<section id="about" aria-labelledby="about-heading">
+  <div class="wrap">
+    <Badge text="About" />
+    <h2 id="about-heading" class="sr-only">
+      About me
+    </h2>
+    {introduction && (
+      <p class="statement text-statement" data-words>
+        <Accent text={introduction} />
+      </p>
+    )}
+    {biography.length > 0 && (
+      <div class="story" data-reveal>
+        <p class="aside" aria-hidden="true">
+          The longer version
+        </p>
+        <div class="columns">
+          <RichText value={biography} />
+        </div>
+      </div>
+    )}
+  </div>
+</section>
 
 <style>
-  .lead {
-    max-width: 40ch;
-    margin-bottom: 1.5rem;
-    font-size: var(--text-lead);
-    font-weight: 500;
-    line-height: var(--text-lead--line-height);
+  section {
+    padding-block: var(--space-section);
+    background: linear-gradient(
+      to bottom,
+      var(--color-canvas),
+      var(--color-surface) 18%,
+      var(--color-surface) 82%,
+      var(--color-canvas)
+    );
   }
 
-  .how {
-    margin-top: 3.5rem;
+  .statement {
+    max-width: 24ch;
+    margin-top: 2rem;
   }
 
-  dl {
-    margin-top: 1.25rem;
-  }
-
-  dl div {
+  .story {
     display: grid;
-    gap: 0.25rem 2rem;
-    padding-block: 1.125rem;
+    gap: 1.5rem;
+    margin-top: clamp(3rem, 2rem + 4vw, 5.5rem);
+    padding-top: 2.5rem;
     border-top: 1px solid var(--color-rule);
   }
 
-  dt {
-    font-weight: 600;
+  .aside {
+    color: var(--color-accent-ink);
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-style: italic;
   }
 
-  dd {
+  .columns {
     color: var(--color-muted);
   }
 
-  @media (width >= 40rem) {
-    dl div {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  @media (width >= 48rem) {
+    .columns :global(.rich) {
+      max-width: none;
+      columns: 2;
+      column-gap: 3rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .story {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      column-gap: 4rem;
     }
   }
 </style>

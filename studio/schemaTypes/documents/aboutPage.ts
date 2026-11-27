@@ -5,7 +5,12 @@ export const aboutPage = defineType({
   title: 'About page',
   type: 'document',
   fields: [
-    defineField({ name: 'introduction', type: 'text', rows: 3 }),
+    defineField({
+      name: 'introduction',
+      type: 'text',
+      rows: 3,
+      description: 'Put words between *asterisks* to set them in italics.',
+    }),
     defineField({ name: 'portrait', type: 'imageWithAlt' }),
     defineField({ name: 'biography', type: 'richText' }),
     defineField({

@@ -6,6 +6,7 @@ import type {
   HomePage,
   ProjectCard,
   SiteSettings,
+  Skill,
   Testimonial,
 } from '../content/types.ts';
 
@@ -16,6 +17,7 @@ export interface PageContent {
   projects: ProjectCard[];
   experience: Experience[];
   testimonials: Testimonial[];
+  skills?: Skill[];
 }
 
 export type ReadyContent = PageContent & {
@@ -59,6 +61,17 @@ export function sortProjects(projects: ProjectCard[]): ProjectCard[] {
   );
 }
 
+/**
+ * Splits text at *asterisks*. Odd parts are set in the italic accent. A single
+ * unmatched asterisk is kept as written.
+ */
+export function accentParts(text: string) {
+  const pieces = text.split(/\*([^*]+)\*/);
+  return pieces
+    .map((value, index) => ({ text: value.trim(), accent: index % 2 === 1 }))
+    .filter((part) => part.text);
+}
+
 const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 export function buildPage(content: ReadyContent) {
@@ -70,6 +83,7 @@ export function buildPage(content: ReadyContent) {
     industry: project.industry,
     role: project.myRole,
     image: project.coverImage,
+    phone: project.mobileImage,
     link: project.liveUrl
       ? { href: project.liveUrl, label: domain(project.liveUrl) }
       : undefined,
@@ -87,17 +101,28 @@ export function buildPage(content: ReadyContent) {
       image: settings.defaultSeo.image,
     },
     navigation: [
+      { label: 'Home', href: '#top' },
       { label: 'Work', href: '#work' },
       ...(hasAbout ? [{ label: 'About', href: '#about' }] : []),
+      ...(home.services.length > 0
+        ? [{ label: 'Expertise', href: '#expertise' }]
+        : []),
       { label: 'Contact', href: '#contact' },
     ],
-    intro: {
+    hero: {
+      // Availability is shown only when the owner has stated it.
+      badge: settings.contact.availability ?? settings.professionalTitle,
       headline: home.headline,
       text: home.intro,
       portrait: about?.portrait,
+      primary: settings.cta.primary.label,
+      secondary: settings.cta.contact.label,
     },
     projects,
     services: home.services.map(({ title, summary }) => ({ title, summary })),
+    skills: (content.skills ?? [])
+      .filter((skill) => skill.showInExpertise)
+      .map((skill) => skill.name),
     about: hasAbout
       ? {
           introduction: about?.introduction,
@@ -118,7 +143,6 @@ export function buildPage(content: ReadyContent) {
       affiliation: [item.position, item.company].filter(Boolean).join(', '),
     })),
     contact: {
-      heading: settings.cta.contact.label,
       email: settings.contact.email,
       links,
     },

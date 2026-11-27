@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ProjectCard } from '../../src/lib/content/types.ts';
 import {
+  accentParts,
   buildPage,
   contactLinks,
   isReady,
@@ -77,7 +78,7 @@ describe('page', () => {
     const bare = buildPage(ready);
     assert.deepEqual(
       bare.navigation.map((link) => link.href),
-      ['#work', '#contact'],
+      ['#top', '#work', '#contact'],
     );
     assert.equal(bare.about, undefined);
     const full = buildPage({
@@ -86,8 +87,40 @@ describe('page', () => {
     });
     assert.deepEqual(
       full.navigation.map((link) => link.href),
-      ['#work', '#about', '#contact'],
+      ['#top', '#work', '#about', '#contact'],
     );
+  });
+
+  it('claims availability only when it is stated', () => {
+    const title = { ...ready.settings, professionalTitle: 'Engineer' };
+    assert.equal(
+      buildPage({ ...ready, settings: title }).hero.badge,
+      'Engineer',
+    );
+    const open = { ...title, contact: { availability: 'Open to work' } };
+    assert.equal(
+      buildPage({ ...ready, settings: open }).hero.badge,
+      'Open to work',
+    );
+  });
+
+  it('lists only technologies marked as expertise', () => {
+    const skill = { name: 'One', category: 'c', showInExpertise: true };
+    const page = buildPage({
+      ...ready,
+      skills: [skill, { ...skill, name: 'Two', showInExpertise: false }],
+    });
+    assert.deepEqual(page.skills, ['One']);
+  });
+
+  it('sets only asterisked words in the accent', () => {
+    assert.deepEqual(accentParts('Made to *last*'), [
+      { text: 'Made to', accent: false },
+      { text: 'last', accent: true },
+    ]);
+    assert.deepEqual(accentParts('Five * five'), [
+      { text: 'Five * five', accent: false },
+    ]);
   });
 
   it('names a project website by its domain', () => {

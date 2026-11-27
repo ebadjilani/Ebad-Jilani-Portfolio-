@@ -1,0 +1,106 @@
+---
+// Working principles, set large and staggered over a band of warm light.
+import type { PageModel } from '../../lib/site/page.ts';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+interface Props {
+  principles: NonNullable<PageModel['about']>['principles'];
+}
+
+const { principles } = Astro.props;
+---
+
+<section id="approach" aria-labelledby="approach-heading">
+  <div class="wrap">
+    <SectionHeading
+      id="approach"
+      eyebrow="How I work"
+      title="A working *philosophy*"
+    />
+    <ol>
+      {principles.map((principle, index) => (
+        <li data-reveal>
+          <p class="numeral" aria-hidden="true">
+            {index + 1}
+          </p>
+          <h3 class="text-title">{principle.title}</h3>
+          <p class="text">{principle.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  section {
+    position: relative;
+    padding-block: var(--space-section);
+    background:
+      radial-gradient(
+        48rem 32rem at 92% 12%,
+        color-mix(in srgb, var(--color-peach) 45%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        40rem 30rem at 4% 90%,
+        color-mix(in srgb, var(--color-peach) 30%, transparent),
+        transparent 72%
+      ),
+      var(--color-blush);
+  }
+
+  ol {
+    display: grid;
+    gap: 3rem;
+    margin-top: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+
+  li {
+    padding-top: 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+  }
+
+  .numeral {
+    margin-bottom: 1.25rem;
+    color: var(--color-accent);
+    font-family: var(--font-serif);
+    font-size: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
+    font-style: italic;
+    line-height: 0.8;
+  }
+
+  .text {
+    max-width: 40ch;
+    margin-top: 0.75rem;
+    /* Darker than muted: this sits on blush and peach. */
+    color: color-mix(in srgb, var(--color-ink) 82%, var(--color-blush));
+  }
+
+  @media (width >= 40rem) {
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 4rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    ol {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 2.5rem;
+      padding-bottom: 3rem;
+    }
+
+    /* A gentle step down from left to right. */
+    li:nth-child(2) {
+      translate: 0 1rem;
+    }
+
+    li:nth-child(3) {
+      translate: 0 2rem;
+    }
+
+    li:nth-child(4) {
+      translate: 0 3rem;
+    }
+  }
+</style>

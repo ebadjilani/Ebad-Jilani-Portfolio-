@@ -1,0 +1,231 @@
+---
+// Text on the left, the portrait on the right, lit by a soft peach glow.
+// The entrance is plain CSS so nothing waits for a script.
+import { accentParts, type PageModel } from '../../lib/site/page.ts';
+import Picture from '../content/Picture.astro';
+import Badge from '../ui/Badge.astro';
+import Icon from '../ui/Icon.astro';
+
+type Props = PageModel['hero'] & { name: string };
+
+const { badge, headline, text, portrait, primary, secondary, name } =
+  Astro.props;
+const parts = accentParts(headline);
+---
+
+<section id="top" class="hero" aria-labelledby="hero-heading">
+  <div class="glow" aria-hidden="true" data-glow></div>
+  <div class="wrap inner">
+    <div class="copy" data-hero-copy>
+      {badge && <Badge text={badge} class="enter" />}
+      <h1 id="hero-heading" class="text-hero">
+        {parts.map((part, index) => (
+          <>
+            {index > 0 && ' '}
+            {part.accent ? (
+              <em class="accent line enter">{part.text}</em>
+            ) : (
+              <span class="line enter">{part.text}</span>
+            )}
+          </>
+        ))}
+      </h1>
+      {text && <p class="lead enter">{text}</p>}
+      <ul class="actions enter">
+        <li>
+          <a class="button button-solid" href="#work">
+            {primary}
+            <Icon name="arrow" />
+          </a>
+        </li>
+        <li>
+          <a class="button" href="#contact">
+            {secondary}
+            <Icon name="chat" />
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="figure">
+      <div class="drift" data-portrait>
+        {portrait ? (
+          <Picture
+            image={portrait}
+            sizes="(min-width: 64rem) 38rem, (min-width: 40rem) 30rem, 100vw"
+            priority
+            class="portrait"
+          />
+        ) : (
+          // Until a photograph is supplied: the owner's initials, no likeness.
+          <p class="stand-in" aria-hidden="true">
+            {name.split(/\s+/).map((word) => word.charAt(0))}
+          </p>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+
+  .glow {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      radial-gradient(
+        42rem 34rem at 76% 62%,
+        color-mix(in srgb, var(--color-peach) 62%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        36rem 28rem at 100% 0%,
+        var(--color-blush),
+        transparent 72%
+      ),
+      radial-gradient(
+        30rem 24rem at -6% 8%,
+        color-mix(in srgb, var(--color-blush) 70%, transparent),
+        transparent 70%
+      );
+  }
+
+  .inner {
+    display: grid;
+    padding-top: 7rem;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  h1 {
+    max-width: 17ch;
+    margin-top: 1.5rem;
+  }
+
+  .line {
+    display: inline;
+  }
+
+  .accent {
+    display: block;
+    padding-bottom: 0.08em;
+    font-size: 1.1em;
+    line-height: 1.02;
+  }
+
+  .lead {
+    max-width: 43ch;
+    margin-top: 1.5rem;
+    color: var(--color-muted);
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+    margin-top: 2.25rem;
+  }
+
+  .figure {
+    width: min(100%, 30rem);
+    margin: 1.5rem auto 0;
+  }
+
+  .figure :global(.portrait) {
+    width: 100%;
+    height: auto;
+  }
+
+  .stand-in {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 450 / 528;
+    color: var(--color-accent);
+    font-family: var(--font-serif);
+    font-size: 10rem;
+    font-style: italic;
+  }
+
+  @media (width >= 64rem) {
+    .inner {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      column-gap: 1rem;
+      min-height: clamp(40rem, 100svh, 56rem);
+      padding-top: 6rem;
+    }
+
+    .copy {
+      align-self: center;
+      padding-bottom: 3rem;
+    }
+
+    .figure {
+      align-self: end;
+      justify-self: end;
+      /* Never taller than the screen allows. */
+      width: min(112%, 40rem, calc((100svh - 5rem) * 0.852));
+      min-width: 28rem;
+      margin: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .copy :global(.enter),
+    .enter {
+      animation: rise 900ms var(--ease-settle) backwards;
+    }
+
+    h1 .line:nth-of-type(1) {
+      animation-delay: 80ms;
+    }
+
+    h1 .accent {
+      animation-delay: 220ms;
+    }
+
+    .lead {
+      animation-delay: 320ms;
+    }
+
+    .actions {
+      animation-delay: 420ms;
+    }
+  }
+
+  /* Phones show the photograph at once. */
+  @media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+    .figure :global(.portrait) {
+      animation: settle 1400ms var(--ease-settle) backwards;
+    }
+  }
+
+  h1 span.line {
+    display: block;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0.2;
+      scale: 1.04;
+      translate: 0 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+// The small pill that introduces the hero and each section.
+import Icon from './Icon.astro';
+
+interface Props {
+  text: string;
+  class?: string | undefined;
+}
+
+const { text, class: className } = Astro.props;
+---
+
+<p class:list={['badge', className]}>
+  <span class="spark">
+    <Icon name="spark" size={14} />
+  </span>
+  {text}
+</p>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4375rem 0.875rem 0.4375rem 0.75rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+  }
+
+  .spark {
+    display: inline-flex;
+    flex: none;
+    color: var(--color-accent);
+  }
+</style>

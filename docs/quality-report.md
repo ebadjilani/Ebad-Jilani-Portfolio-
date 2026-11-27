@@ -1,5 +1,8 @@
 # Quality report
 
+> These measurements describe the previous design. The redesign in decision 0010
+> has not had a full report yet.
+
 Local results for the one-page build on 2026-11-27, served by `pnpm preview`.
 They are lab results from one Windows machine, not field data.
 

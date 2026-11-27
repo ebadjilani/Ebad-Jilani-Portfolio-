@@ -1,104 +1,186 @@
 ---
-// Every project on one grid. A card links to the live website.
+// Every project as an editorial spread, alternating sides. The screenshot sits
+// on a lit stage; the whole spread links to the live website.
 import type { PageModel } from '../../lib/site/page.ts';
 import Picture from '../content/Picture.astro';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
 
 interface Props {
   projects: PageModel['projects'];
 }
 
 const { projects } = Astro.props;
+const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
 
 <section id="work" aria-labelledby="work-heading">
   <div class="wrap">
-    <h2 id="work-heading" class="text-heading">
-      Selected work
-    </h2>
-    <ul class="grid-list">
-      {projects.map((project) => (
+    <SectionHeading
+      id="work"
+      eyebrow="Portfolio"
+      title="Selected *work*"
+      text="Websites and products across several kinds of business. Each one opens its live site."
+    />
+    <ol class="list">
+      {projects.map((project, index) => (
         <li class="project">
-          <div class="frame">
-            <Picture
-              image={project.image}
-              sizes="(min-width: 76rem) 35rem, (min-width: 48rem) 46vw, 92vw"
-              class="shot"
-            />
+          <div class="stage" data-image>
+            <div class="screen">
+              <div class="pan" data-parallax>
+                <Picture
+                  image={project.image}
+                  sizes="(min-width: 80rem) 43rem, (min-width: 64rem) 52vw, 88vw"
+                  class="shot"
+                />
+              </div>
+            </div>
+            {project.phone && (
+              <div class="phone" data-float>
+                <Picture image={project.phone} sizes="10rem" class="shot" />
+              </div>
+            )}
           </div>
-          <div class="head">
+          <div class="copy" data-reveal>
+            <p class="number" aria-hidden="true">
+              {number(index)}
+            </p>
             <h3 class="text-title">{project.title}</h3>
             {project.industry && <p class="industry">{project.industry}</p>}
+            <p class="summary">{project.summary}</p>
+            {project.role && <p class="role">Role: {project.role}</p>}
+            {project.link && (
+              <a
+                class="visit"
+                href={project.link.href}
+                rel="external noopener noreferrer"
+              >
+                <span>{project.link.label}</span>
+                <span class="sr-only"> ({project.title} website)</span>
+                <span class="round">
+                  <Icon name="arrow" />
+                </span>
+              </a>
+            )}
           </div>
-          <p class="summary">{project.summary}</p>
-          {project.role && <p class="role">Role: {project.role}</p>}
-          {project.link && (
-            <a
-              class="visit"
-              href={project.link.href}
-              rel="external noopener noreferrer"
-            >
-              {project.link.label}
-              <span aria-hidden="true">↗</span>
-              <span class="sr-only"> ({project.title} website)</span>
-            </a>
-          )}
         </li>
       ))}
-    </ul>
+    </ol>
   </div>
 </section>
 
 <style>
   section {
-    padding-block: var(--space-section);
-    background-color: var(--color-surface);
+    padding-block: calc(var(--space-section) * 0.6) var(--space-section);
   }
 
-  .grid-list {
+  .list {
     display: grid;
-    gap: 3.5rem 2.5rem;
-    margin-top: 2.5rem;
+    gap: clamp(4.5rem, 2rem + 8vw, 9rem);
+    margin-top: clamp(3rem, 2rem + 3vw, 5rem);
   }
 
   .project {
     position: relative;
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  .stage {
+    position: relative;
+    padding: clamp(1rem, 0.25rem + 3.2vw, 3rem);
+    border-radius: var(--radius-large);
+    background:
+      radial-gradient(
+        80% 70% at 80% 100%,
+        color-mix(in srgb, var(--color-peach) 55%, transparent),
+        transparent 75%
+      ),
+      var(--color-surface);
+  }
+
+  .project:nth-child(even) .stage {
+    background:
+      radial-gradient(
+        80% 70% at 15% 0%,
+        color-mix(in srgb, var(--color-peach) 50%, transparent),
+        transparent 75%
+      ),
+      var(--color-surface);
+  }
+
+  .screen {
+    overflow: hidden;
+    border-radius: var(--radius-base);
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+    aspect-ratio: 16 / 10;
+  }
+
+  .pan,
+  .pan :global(.shot) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pan :global(.shot) {
+    object-fit: cover;
+    object-position: top center;
+    transition: scale 900ms var(--ease-settle);
+  }
+
+  .phone {
+    position: absolute;
+    right: clamp(0.5rem, 2vw, 1.75rem);
+    bottom: -1.5rem;
+    display: none;
+    width: 19%;
+    overflow: hidden;
+    border: 4px solid var(--color-ink);
+    border-radius: var(--radius-large);
+    background-color: var(--color-ink);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .phone :global(.shot) {
+    width: 100%;
+    height: auto;
+    border-radius: calc(var(--radius-large) - 4px);
+  }
+
+  .copy {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .frame {
-    width: 100%;
-    overflow: hidden;
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-base);
-    background-color: var(--color-canvas);
-    aspect-ratio: 16 / 10;
-  }
-
-  .frame :global(.shot) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  .head {
-    margin-top: 1.25rem;
+  .number {
+    margin-bottom: 1rem;
+    padding-top: 0.25rem;
+    color: var(--color-accent-ink);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
   }
 
   .industry {
-    color: var(--color-muted);
-    font-size: var(--text-small);
+    margin-top: 0.25rem;
+    color: var(--color-accent-ink);
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-style: italic;
+    line-height: 1.35;
   }
 
   .summary {
-    margin-top: 0.5rem;
+    max-width: 44ch;
+    margin-top: 1rem;
     color: var(--color-muted);
   }
 
   .role {
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
     font-size: var(--text-small);
     font-weight: 500;
   }
@@ -106,18 +188,31 @@ const { projects } = Astro.props;
   .visit {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.875rem;
     min-height: var(--size-control);
-    margin-top: auto;
-    padding-top: 0.5rem;
-    color: var(--color-accent);
+    margin-top: 1.5rem;
     font-size: var(--text-small);
     font-weight: 600;
   }
 
-  /* The link covers its card. */
+  .round {
+    display: grid;
+    width: var(--size-control);
+    height: var(--size-control);
+    place-items: center;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-paper);
+    transition:
+      background-color 250ms,
+      color 250ms,
+      rotate 400ms var(--ease-settle);
+  }
+
+  /* The link covers its whole spread. */
   .visit::after {
     position: absolute;
+    z-index: 1;
     inset: 0;
     content: '';
   }
@@ -127,25 +222,57 @@ const { projects } = Astro.props;
   }
 
   .project:has(.visit:focus-visible) {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 8px;
+    border-radius: var(--radius-large);
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 10px;
   }
 
   @media (hover: hover) {
-    .project:hover .frame {
-      border-color: var(--color-fg);
+    .project:hover .shot {
+      scale: 1.035;
     }
 
-    .project:hover .visit {
-      color: var(--color-accent-hover);
-      text-decoration: underline;
-      text-underline-offset: 0.25em;
+    .project:hover .phone .shot {
+      scale: 1;
+    }
+
+    .project:hover .round {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+      rotate: 45deg;
     }
   }
 
-  @media (width >= 48rem) {
-    .grid-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (width >= 40rem) {
+    .phone {
+      display: block;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .project {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      column-gap: 4rem;
+    }
+
+    .project:nth-child(even) {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+
+    .project:nth-child(even) .stage {
+      order: 1;
+    }
+
+    .project:nth-child(even) .phone {
+      right: auto;
+      left: clamp(0.5rem, 2vw, 1.75rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pan :global(.shot),
+    .round {
+      transition: none;
     }
   }
 </style>

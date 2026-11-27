@@ -10,7 +10,7 @@ type Shape = 'screen' | 'phone' | 'portrait';
 const sizes: Record<Shape, { width: number; height: number }> = {
   screen: { width: 1800, height: 1125 },
   phone: { width: 780, height: 1560 },
-  portrait: { width: 450, height: 528 },
+  portrait: { width: 900, height: 1056 },
 };
 
 const captured = '2026-11-28';
@@ -348,8 +348,8 @@ export const siteSettings = {
     title: 'Ebad Jilani | Software engineer and full-stack developer',
   },
   cta: {
-    primary: { label: 'See my work', href: '/#work' },
-    contact: { label: 'Get in touch', href: '/#contact' },
+    primary: { label: 'View my work', href: '/#work' },
+    contact: { label: 'Let’s talk', href: '/#contact' },
   },
 };
 
@@ -361,9 +361,10 @@ const expertise = (title: string, summary: string) => ({
 
 export const homePage = {
   _id: 'homePage',
-  headline: 'I design and build for the web.',
+  // Words between asterisks are set in the italic accent.
+  headline: 'I build web products that are *made to last*',
   intro:
-    'I’m Ebad Jilani, a software engineer and full-stack developer working across web applications, software products and CMS platforms.',
+    'Hi, I’m Ebad Jilani, a software engineer and full-stack developer working across web applications, software products and CMS platforms.',
   services: [
     expertise(
       'Full-stack engineering',
@@ -395,8 +396,8 @@ export const homePage = {
 export const aboutPage = {
   _id: 'aboutPage',
   introduction:
-    'I build web software with the people who use it, and the people who will maintain it, in mind.',
-  portrait: image('portrait', 'Portrait of Ebad Jilani', 'portrait'),
+    'I build web software with the people who use it, and the people who will maintain it, *in mind.*',
+  portrait: image('portrait-cutout', 'Portrait of Ebad Jilani', 'portrait'),
   biography: [
     ...paragraphs(
       'b',

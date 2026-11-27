@@ -4,9 +4,10 @@
 import About from '../components/sections/About.astro';
 import Contact from '../components/sections/Contact.astro';
 import Experience from '../components/sections/Experience.astro';
+import Expertise from '../components/sections/Expertise.astro';
 import Header from '../components/sections/Header.astro';
-import Intro from '../components/sections/Intro.astro';
-import Services from '../components/sections/Services.astro';
+import Hero from '../components/sections/Hero.astro';
+import Philosophy from '../components/sections/Philosophy.astro';
 import Testimonials from '../components/sections/Testimonials.astro';
 import Work from '../components/sections/Work.astro';
 import Base from '../layouts/Base.astro';
@@ -16,12 +17,13 @@ import {
   getHomePage,
   getProjects,
   getSiteSettings,
+  getSkills,
   getTestimonials,
 } from '../lib/content/index.ts';
 import { buildPage, isReady } from '../lib/site/page.ts';
 import { personSchema, websiteSchema } from '../lib/site/schema.ts';
 
-const [settings, home, about, projects, experience, testimonials] =
+const [settings, home, about, projects, experience, testimonials, skills] =
   await Promise.all([
     getSiteSettings(),
     getHomePage(),
@@ -29,6 +31,7 @@ const [settings, home, about, projects, experience, testimonials] =
     getProjects(),
     getExperience(),
     getTestimonials(),
+    getSkills(),
   ]);
 const content = {
   settings,
@@ -37,6 +40,7 @@ const content = {
   projects,
   experience,
   testimonials,
+  skills,
 };
 const ready = isReady(content) ? content : undefined;
 const model = ready ? buildPage(ready) : undefined;
@@ -49,15 +53,25 @@ const schema = ready
 {model ? (
   <Base {...model.meta} schema={schema}>
     <Header slot="header" name={model.name} links={model.navigation} />
-    <Intro {...model.intro} title={model.title} links={model.contact.links} />
+    <Hero {...model.hero} name={model.name} />
     <Work projects={model.projects} />
-    {model.services.length > 0 && <Services services={model.services} />}
     {model.about && <About {...model.about} />}
-    {model.experience.length > 0 && <Experience items={model.experience} />}
+    {model.services.length > 0 && (
+      <Expertise services={model.services} skills={model.skills} />
+    )}
+    <Experience items={model.experience} projects={model.projects} />
+    {model.about && model.about.principles.length > 0 && (
+      <Philosophy principles={model.about.principles} />
+    )}
     {model.testimonials.length > 0 && (
       <Testimonials testimonials={model.testimonials} />
     )}
-    <Contact slot="footer" {...model.contact} name={model.name} />
+    <Contact
+      slot="footer"
+      {...model.contact}
+      name={model.name}
+      navigation={model.navigation}
+    />
   </Base>
 ) : (
   <Base title="Ebad Jilani" noindex>

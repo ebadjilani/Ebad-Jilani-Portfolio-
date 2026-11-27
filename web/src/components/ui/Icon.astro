@@ -1,0 +1,32 @@
+---
+// Small decorative icons. The text beside them carries the meaning.
+interface Props {
+  name: 'arrow' | 'chat' | 'spark' | 'up';
+  size?: number;
+}
+
+const { name, size = 16 } = Astro.props;
+
+const paths = {
+  arrow: 'M7 17 17 7M8 7h9v9',
+  chat: 'M12 4a8 8 0 0 0-6.9 12L4 20l4.2-1A8 8 0 1 0 12 4Z',
+  up: 'M12 19V5M6 11l6-6 6 6',
+  spark:
+    'M12 3c.7 5.2 3.8 8.3 9 9-5.2.7-8.3 3.8-9 9-.7-5.2-3.8-8.3-9-9 5.2-.7 8.3-3.8 9-9Z',
+};
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill={name === 'spark' ? 'currentColor' : 'none'}
+  stroke={name === 'spark' ? 'none' : 'currentColor'}
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={paths[name]}></path>
+</svg>
