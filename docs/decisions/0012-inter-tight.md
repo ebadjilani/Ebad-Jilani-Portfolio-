@@ -1,7 +1,6 @@
 # 0012: Helvetica Now Display with Inter Tight
 
-Status: Built on `feature/helvetica-stack`. Awaiting approval to merge into
-`main`. Amends decisions 0004 and 0011.
+Status: Accepted. Amends decisions 0004 and 0011.
 
 ## Decision
 

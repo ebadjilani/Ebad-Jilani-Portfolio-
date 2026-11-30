@@ -4,7 +4,7 @@ Personal portfolio website, replacing the current Carrd page.
 
 ## Status
 
-The website is one landing page with the warm editorial design (decisions 0010 and 0011).
+The website is one landing page with the warm editorial design (decisions 0010 to 0012).
 It is merged into `main`, pushed to GitHub and not deployed. Content comes from this
 repository because no Sanity project is connected. Search engines are refused
 until launch. Facts still needing confirmation are in
