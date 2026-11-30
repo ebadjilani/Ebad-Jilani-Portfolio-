@@ -65,16 +65,16 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Plus Jakarta Sans',
-      cssVariable: '--font-plus-jakarta',
+      name: 'Inter Tight',
+      cssVariable: '--font-inter-tight',
       fallbacks: ['sans-serif'],
       options: {
         variants: [
           {
             src: [
-              '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2',
+              '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2',
             ],
-            weight: '200 800',
+            weight: '100 900',
             style: 'normal',
             display: 'swap',
             unicodeRange: latin,

@@ -1,5 +1,5 @@
 /*
- * Design tokens for the warm editorial page. See docs/decisions/0010 and 0011.
+ * Design tokens for the warm editorial page. See docs/decisions/0010 to 0012.
  * `static` emits every variable, so component styles can use var().
  */
 @theme static {
@@ -25,25 +25,26 @@
   --color-on-accent: #ffffff;
 
   --font-serif: var(--font-playfair, serif);
-  --font-sans: var(--font-plus-jakarta, sans-serif);
+  /* Helvetica Now is used only where it is installed: no file is served. */
+  --font-sans: 'Helvetica Now Display', var(--font-inter-tight, sans-serif);
 
   --text-*: initial;
 
   --text-hero: clamp(2.375rem, 1.25rem + 3.5vw, 4.25rem);
   --text-hero--line-height: 1.08;
-  --text-hero--letter-spacing: -0.035em;
+  --text-hero--letter-spacing: -0.022em;
 
   --text-heading: clamp(2.125rem, 1.4rem + 2.8vw, 3.75rem);
   --text-heading--line-height: 1.12;
-  --text-heading--letter-spacing: -0.03em;
+  --text-heading--letter-spacing: -0.018em;
 
   --text-statement: clamp(1.625rem, 1.15rem + 2vw, 2.875rem);
   --text-statement--line-height: 1.2;
-  --text-statement--letter-spacing: -0.022em;
+  --text-statement--letter-spacing: -0.012em;
 
   --text-title: clamp(1.5rem, 1.25rem + 0.9vw, 2.125rem);
   --text-title--line-height: 1.18;
-  --text-title--letter-spacing: -0.02em;
+  --text-title--letter-spacing: -0.01em;
 
   --text-lead: clamp(1.0625rem, 0.99rem + 0.32vw, 1.25rem);
   --text-lead--line-height: 1.6;
