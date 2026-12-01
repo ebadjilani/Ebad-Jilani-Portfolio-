@@ -34,7 +34,8 @@ const rows = [words, [...words].reverse()];
   .row {
     display: flex;
     width: max-content;
-    font-size: clamp(2.75rem, 1rem + 7vw, 7.5rem);
+    /* 100px on wide screens, smaller on phones. */
+    font-size: clamp(2.75rem, 1rem + 7vw, 6.25rem);
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.15;
