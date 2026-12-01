@@ -5,8 +5,7 @@ Personal portfolio website, replacing the current Carrd page.
 ## Status
 
 The website has a home page, a Work page, six case studies and an About page.
-`main` holds the earlier single page. The multi-page version (decision 0013) is
-on `feature/case-studies`, awaiting approval to merge. Content comes from this
+This version (decision 0013) is merged into `main` and pushed to GitHub. Content comes from this
 repository because no Sanity project is connected. Search engines are refused
 until launch. Facts still needing confirmation are in
 [docs/open-questions.md](docs/open-questions.md).

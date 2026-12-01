@@ -1,6 +1,6 @@
 # 0013: Case studies, Work and About pages
 
-Status: Built on `feature/case-studies`. Awaiting approval to merge into `main`.
+Status: Accepted.
 Replaces the single-page structure in decision 0009.
 
 ## Pages
