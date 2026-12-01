@@ -17,6 +17,12 @@ export const homePage = defineType({
       type: 'array',
       of: [defineArrayMember({ type: 'service' })],
     }),
+    defineField({
+      name: 'faqs',
+      title: 'Questions and answers',
+      type: 'array',
+      of: [defineArrayMember({ type: 'faq' })],
+    }),
   ],
   preview: { prepare: () => ({ title: 'Home page' }) },
 });

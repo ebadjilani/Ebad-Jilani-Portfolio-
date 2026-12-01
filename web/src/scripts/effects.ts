@@ -177,7 +177,7 @@ function readStatements() {
   }
 }
 
-/** The home portrait, its light and the signature move at their own pace. */
+/** The home portrait and its light move at their own pace. */
 function parallax() {
   const hero = document.querySelector('section#top');
   const portrait = document.querySelector('[data-portrait]');
@@ -193,19 +193,6 @@ function parallax() {
       y: 140,
       ease: 'none',
       scrollTrigger: { ...scrollTrigger },
-    });
-  }
-  const signature = document.querySelector('[data-signature]');
-  if (signature) {
-    gsap.from(signature, {
-      yPercent: 40,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: signature,
-        start: 'top bottom',
-        end: 'bottom bottom',
-        scrub: true,
-      },
     });
   }
 }
@@ -412,4 +399,7 @@ export async function start() {
   }
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
+  for (const details of all('details')) {
+    details.addEventListener('toggle', () => ScrollTrigger.refresh());
+  }
 }

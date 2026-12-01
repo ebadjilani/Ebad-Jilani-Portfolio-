@@ -71,7 +71,8 @@ export const homePageQuery = defineQuery(`
       title,
       summary,
       "relatedProjects": relatedProjects[]->${projectReference}
-    }
+    },
+    faqs[]{question, answer}
   }
 `);
 

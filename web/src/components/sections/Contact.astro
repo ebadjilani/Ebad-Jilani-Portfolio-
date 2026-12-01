@@ -1,260 +1,309 @@
 ---
-// The closing section and footer of every page: a very large invitation, the
-// ways to make contact and the site's links. A form would need a backend.
-import type { LinkItem, PageModel } from '../../lib/site/page.ts';
+// A letter the visitor completes. Submitting opens their own email app with the
+// sentence written; this website receives and stores nothing.
+import type { PageModel } from '../../lib/site/page.ts';
+import Badge from '../ui/Badge.astro';
 import Icon from '../ui/Icon.astro';
 
-type Props = PageModel['contact'] & { name: string; navigation: LinkItem[] };
+type Props = PageModel['contact'] & { name: string };
 
-const { email, links, name, navigation } = Astro.props;
+const { email, links, name } = Astro.props;
 const others = links.filter((link) => !link.href.startsWith('mailto:'));
-const primary = email ? `mailto:${email}` : others[0]?.href;
-const path = Astro.url.pathname.replace(/(?<=.)\/$/, '');
-// Same-page sections are reached by their anchor alone.
-const local = (href: string) =>
-  path === '/' && href.startsWith('/#') ? href.slice(1) : href;
+const first = name.split(' ')[0] ?? name;
+const blanks = [
+  { id: 'what', before: 'I’m building', hint: 'a booking site' },
+  { id: 'who', before: 'for', hint: 'people who use it' },
+  { id: 'when', before: 'and I need it by', hint: 'a date or month' },
+];
 ---
 
-<footer>
-  <section id="contact" aria-labelledby="contact-heading">
-    <div class="wrap">
-      <p class="eyebrow">Contact</p>
-      <h2 id="contact-heading" data-lines>
-        Let’s make something <em class="accent">worth keeping</em>
+<section id="contact" aria-labelledby="contact-heading">
+  <div class="wrap">
+    <div class="head">
+      <Badge text="Contact" />
+      <h2 id="contact-heading" class="text-heading" data-lines>
+        Start with <em class="accent">one sentence</em>
       </h2>
-      <div class="action">
-        <div class="details" data-reveal>
-          <p class="lead">
-            Tell me what you are building, who it is for and when you need it.
-          </p>
-          {email && (
-            <a class="email" href={`mailto:${email}`}>
-              {email}
-            </a>
-          )}
-          {others.length > 0 && (
-            <ul>
-              {others.map((link) => (
-                <li>
-                  <a class="chip" href={link.href}>
-                    {link.label}
-                    <Icon name="arrow" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        {primary && (
-          <a class="orb" href={primary} data-magnet>
-            <span>Say hello</span>
-            <Icon name="arrow" size={28} />
-          </a>
-        )}
-      </div>
     </div>
-  </section>
 
-  <div class="wrap end">
-    <nav aria-label="Footer">
-      <ul>
-        {navigation.map((link) => (
-          <li>
-            <a href={local(link.href)}>{link.label}</a>
+    <div class="layout">
+      {email && (
+        <div class="letter" data-reveal>
+          <form
+            action={`mailto:${email}`}
+            method="post"
+            enctype="text/plain"
+            data-compose={email}
+            data-greeting={`Hi ${first},`}
+          >
+            <p class="greeting">Hi {first},</p>
+            <div class="sentence">
+              {blanks.map((blank) => (
+                <span class="part">
+                  <label for={`letter-${blank.id}`}>{blank.before}</label>
+                  <input
+                    id={`letter-${blank.id}`}
+                    name={blank.id}
+                    type="text"
+                    size="1"
+                    maxlength="80"
+                    placeholder={blank.hint}
+                    autocomplete="off"
+                    data-before={blank.before}
+                  />
+                </span>
+              ))}
+            </div>
+            <div class="send">
+              <button class="button button-solid" type="submit">
+                Write this email
+                <Icon name="arrow" />
+              </button>
+              <p>Opens your email app. Nothing is sent from this website.</p>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <ul class="channels">
+        {email && (
+          <li data-reveal>
+            <span class="kind">Email</span>
+            <a href={`mailto:${email}`}>{email}</a>
+            <button type="button" class="copy" data-copy={email} hidden>
+              Copy address
+            </button>
+            <span class="sr-only" role="status" data-copied />
+          </li>
+        )}
+        {others.map((link) => (
+          <li data-reveal>
+            <span class="kind">Elsewhere</span>
+            <a class="out" href={link.href}>
+              {link.label}
+              <Icon name="arrow" size={22} />
+            </a>
           </li>
         ))}
       </ul>
-    </nav>
-    <a href="#top">
-      Back to top
-      <Icon name="up" />
-    </a>
+    </div>
   </div>
-  <p class="signature" aria-hidden="true" data-signature>
-    {name}
-  </p>
-  <p class="legal">
-    © {new Date().getFullYear()} {name}
-  </p>
-</footer>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-compose]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const parts = Array.from(form.querySelectorAll('input'), (input) => {
+      const value = input.value.trim() || '…';
+      return `${input.dataset['before'] ?? ''} ${value}`;
+    });
+    const body = `${form.dataset['greeting'] ?? ''}\n\n${parts.join(' ')}.\n`;
+    const query = `subject=${encodeURIComponent('Project enquiry')}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${form.dataset['compose'] ?? ''}?${query}`;
+  });
+
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const status = document.querySelector('[data-copied]');
+  if (copy && 'clipboard' in navigator) {
+    copy.hidden = false;
+    copy.addEventListener('click', () => {
+      void navigator.clipboard.writeText(copy.dataset['copy'] ?? '').then(
+        () => {
+          copy.textContent = 'Copied';
+          if (status) status.textContent = 'Email address copied';
+          setTimeout(() => (copy.textContent = 'Copy address'), 2500);
+        },
+        () => {
+          if (status) status.textContent = 'The address could not be copied';
+        },
+      );
+    });
+  }
+</script>
 
 <style>
-  footer {
-    overflow: clip;
-    background-color: var(--color-ink);
-    color: var(--color-paper);
-  }
-
-  footer :global(:focus-visible) {
-    outline-color: var(--color-peach);
-  }
-
   section {
     padding-block: var(--space-section);
-    background: radial-gradient(
-      60rem 36rem at 85% 100%,
-      color-mix(in srgb, var(--color-accent) 55%, transparent),
-      transparent 70%
-    );
   }
 
-  .eyebrow {
-    color: var(--color-peach);
-    font-family: var(--font-serif);
-    font-size: var(--text-lead);
-    font-style: italic;
-  }
-
-  h2 {
-    max-width: 12ch;
-    margin-top: 1rem;
-    font-size: clamp(3rem, 1rem + 8vw, 8.5rem);
-    letter-spacing: -0.03em;
-    line-height: 1.02;
-  }
-
-  h2 :global(.accent) {
-    color: var(--color-peach);
-  }
-
-  .action {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 3rem;
-    margin-top: 3rem;
-  }
-
-  .details {
+  .head {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 1.25rem;
-    min-width: 0;
   }
 
-  .lead,
-  .end,
-  .legal {
-    color: color-mix(in srgb, var(--color-paper) 74%, var(--color-ink));
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
   }
 
-  .lead {
-    max-width: 42ch;
-    font-size: var(--text-lead);
+  /* A warm frame around a sheet of paper. */
+  .letter {
+    padding: clamp(0.625rem, 0.25rem + 1.5vw, 1.25rem);
+    border-radius: calc(var(--radius-large) * 1.4);
+    background:
+      radial-gradient(
+        80% 90% at 100% 0%,
+        color-mix(in srgb, var(--color-accent) 55%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(140deg, var(--color-blush), var(--color-peach));
   }
 
-  .email {
-    display: inline-block;
-    min-height: var(--size-control);
-    border-bottom: 1px solid
-      color-mix(in srgb, var(--color-paper) 45%, transparent);
-    font-size: clamp(1.25rem, 0.6rem + 2.8vw, 2.5rem);
+  form {
+    height: 100%;
+    padding: clamp(1.5rem, 0.75rem + 3vw, 3.5rem);
+    border-radius: var(--radius-large);
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .greeting {
+    color: var(--color-accent-ink);
+    font-family: var(--font-serif);
+    font-size: var(--text-title);
+    font-style: italic;
+  }
+
+  .sentence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.625rem;
+    margin-top: 1.25rem;
+    font-size: clamp(1.5rem, 1.05rem + 1.8vw, 2.5rem);
     font-weight: 500;
     line-height: 1.5;
-    overflow-wrap: anywhere;
-    transition: border-color 250ms;
   }
 
-  .details ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  .part {
+    display: contents;
   }
 
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
+  input {
+    flex: 1 1 11ch;
+    min-width: 0;
     min-height: var(--size-control);
-    padding-inline: 1.25rem;
-    border: 1px solid color-mix(in srgb, var(--color-paper) 30%, transparent);
-    border-radius: var(--radius-pill);
-    font-size: var(--text-small);
-    font-weight: 600;
+    border: 0;
+    border-bottom: 2px solid
+      color-mix(in srgb, var(--color-accent) 70%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--color-blush) 45%, transparent);
+    color: var(--color-accent-ink);
+    font-family: var(--font-serif);
+    font-size: 1em;
+    font-style: italic;
+    font-weight: 400;
+    text-align: center;
+    transition:
+      border-color 200ms,
+      background-color 200ms;
   }
 
-  .orb {
+  input::placeholder {
+    color: color-mix(in srgb, var(--color-accent-ink) 72%, var(--color-paper));
+    opacity: 1;
+  }
+
+  input:focus {
+    border-bottom-color: var(--color-accent-ink);
+    background-color: var(--color-blush);
+  }
+
+  .send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2.25rem;
+  }
+
+  .send p {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  .channels {
     display: grid;
-    width: clamp(9rem, 7rem + 9vw, 14rem);
-    flex: none;
-    place-content: center;
-    justify-items: center;
-    gap: 0.75rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-peach);
-    color: var(--color-ink);
-    font-size: var(--text-lead);
-    font-weight: 600;
-    aspect-ratio: 1;
-    transition: background-color 250ms;
+    gap: 1rem;
+    align-content: stretch;
   }
 
-  .end {
+  .channels li {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 2rem;
-    padding-block: 1.5rem;
-    border-top: 1px solid
-      color-mix(in srgb, var(--color-paper) 18%, transparent);
-    font-size: var(--text-small);
-  }
-
-  .end ul {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 1.5rem;
-  }
-
-  .end a {
-    display: inline-flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
     justify-content: center;
     gap: 0.5rem;
-    min-width: var(--size-control);
+    padding: 1.75rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-large);
+    background-color: var(--color-surface);
+  }
+
+  .kind {
+    color: var(--color-muted);
+    font-size: var(--text-label);
+  }
+
+  .channels a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
     min-height: var(--size-control);
+    font-size: var(--text-lead);
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
-  .signature {
-    padding: 0 0.5rem 0.14em;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-peach) 60%, transparent),
-      color-mix(in srgb, var(--color-accent) 12%, transparent)
-    );
-    background-clip: text;
-    color: transparent;
-    font-family: var(--font-serif);
-    font-size: 17vw;
-    font-style: italic;
-    line-height: 1.1;
-    text-align: center;
-    white-space: nowrap;
-    user-select: none;
+  .channels a.out {
+    justify-content: space-between;
+    width: 100%;
+    font-size: var(--text-title);
   }
 
-  .legal {
-    padding: 0 var(--space-gutter) 1.5rem;
+  .copy {
+    min-height: var(--size-control);
+    padding-inline: 1.125rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-paper);
+    cursor: pointer;
     font-size: var(--text-small);
-    text-align: center;
+    font-weight: 600;
+  }
+
+  .copy[hidden] {
+    display: none;
+  }
+
+  .button {
+    cursor: pointer;
   }
 
   @media (hover: hover) {
-    .email:hover {
-      border-color: var(--color-paper);
+    .copy:hover {
+      border-color: var(--color-ink);
     }
 
-    .chip:hover,
-    .end a:hover {
-      border-color: var(--color-paper);
-      color: var(--color-paper);
+    .channels a:hover {
+      color: var(--color-accent-ink);
     }
+  }
 
-    .orb:hover {
-      background-color: var(--color-paper);
+  /* Narrow screens give each blank its own line. */
+  @media (width < 40rem) {
+    input {
+      flex-basis: 100%;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .layout {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
     }
   }
 </style>

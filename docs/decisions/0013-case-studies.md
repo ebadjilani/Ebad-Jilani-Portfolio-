@@ -7,12 +7,22 @@ Replaces the single-page structure in decision 0009.
 
 | Address | Contents |
 | --- | --- |
-| `/` | Hero, stacked projects, word bands, about, expertise, fields, philosophy |
+| `/` | Hero, stacked projects, word bands, about, expertise, philosophy, questions |
 | `/work` | Every project |
 | `/work/<slug>` | One case study for each of the six approved projects |
 | `/about` | Biography, expertise, philosophy, fields |
 
 Every page ends with the contact section and footer.
+
+## Contact, footer and questions
+
+- Contact is a sentence the visitor completes. It opens their own email app; the
+  website sends and stores nothing. Without scripts the form hands the fields to
+  the email app directly.
+- The footer lists every page and case study.
+- The home page no longer repeats the projects as a wall of fields. A questions
+  section replaces it, with answers restating published content. The About page
+  keeps the wall.
 
 ## Decisions
 

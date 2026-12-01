@@ -143,6 +143,7 @@ export function buildPage(content: ReadyContent) {
       name: item.clientName,
       affiliation: [item.position, item.company].filter(Boolean).join(', '),
     })),
+    faqs: home.faqs.map(({ question, answer }) => ({ question, answer })),
     contact: {
       email: settings.contact.email,
       links,

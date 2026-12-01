@@ -401,6 +401,39 @@ export const homePage = {
       'Finding the cause of a fault before choosing the fix.',
     ),
   ],
+  // Each answer restates something said elsewhere on the site.
+  faqs: [
+    {
+      question: 'What do you work on?',
+      answer:
+        'Front-end interfaces, back-end systems, web applications and content-managed websites, including WordPress.',
+    },
+    {
+      question: 'Which technology would you recommend?',
+      answer:
+        'It depends on the content, the features and who will look after them. A content site, a web application and a marketing page can each need something different.',
+    },
+    {
+      question: 'Do you work with WordPress?',
+      answer:
+        'Yes. The aim is a content-managed website that stays editable, lean and kept up to date.',
+    },
+    {
+      question: 'What matters after launch?',
+      answer:
+        'Updates and checks. Outdated plugins, unnecessary dependencies and neglected updates can turn a solid website into a security risk, so maintenance is part of how I think about building.',
+    },
+    {
+      question: 'Can AI build the whole website?',
+      answer:
+        'AI makes building quicker, but speed alone does not make something secure or sustainable. Sound development, review and regular care still matter.',
+    },
+    {
+      question: 'What should I send you first?',
+      answer:
+        'What you are building, who it is for and when you need it. One sentence is enough to start.',
+    },
+  ],
 };
 
 export const aboutPage = {

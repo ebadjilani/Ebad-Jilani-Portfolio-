@@ -142,6 +142,7 @@ export const homePage = z.object({
       relatedProjects: list(projectReference),
     }),
   ),
+  faqs: list(z.object({ question: text, answer: text })),
 });
 
 export const aboutPage = z.object({

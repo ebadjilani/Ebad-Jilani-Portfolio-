@@ -1,0 +1,223 @@
+---
+// The site's index: who this is, every page and case study, and the way back up.
+import type { LinkItem, PageModel } from '../../lib/site/page.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  name: string;
+  role?: string | undefined;
+  navigation: LinkItem[];
+  projects: PageModel['projects'];
+  links: LinkItem[];
+}
+
+const { name, role, navigation, projects, links } = Astro.props;
+const initials = name
+  .split(' ')
+  .map((word) => word.charAt(0))
+  .join('')
+  .slice(0, 2);
+const path = Astro.url.pathname.replace(/(?<=.)\/$/, '');
+// Same-page sections are reached by their anchor alone.
+const local = (href: string) =>
+  path === '/' && href.startsWith('/#') ? href.slice(1) : href;
+const cases = projects.filter((project) => project.href);
+---
+
+<footer>
+  <div class="card">
+    <div class="wrap">
+      <div class="columns">
+        <div class="about">
+          <p class="mark" aria-hidden="true">
+            {initials}
+          </p>
+          <p class="name">{name}</p>
+          {role && <p class="role">{role}</p>}
+        </div>
+        <nav aria-labelledby="footer-pages">
+          <h2 id="footer-pages">Pages</h2>
+          <ul>
+            {navigation.map((link) => (
+              <li>
+                <a href={local(link.href)}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {cases.length > 0 && (
+          <nav aria-labelledby="footer-cases">
+            <h2 id="footer-cases">Case studies</h2>
+            <ul class="two">
+              {cases.map((project) => (
+                <li>
+                  <a href={project.href}>{project.title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <nav aria-labelledby="footer-connect">
+          <h2 id="footer-connect">Connect</h2>
+          <ul>
+            {links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <div class="end">
+        <p>
+          © {new Date().getFullYear()} {name}
+        </p>
+        <a class="top" href="#top">
+          Back to top
+          <span class="round">
+            <Icon name="up" />
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding: 0 clamp(0.5rem, 1.5vw, 1.25rem) clamp(0.5rem, 1.5vw, 1.25rem);
+  }
+
+  .card {
+    padding-top: clamp(3rem, 2rem + 4vw, 5rem);
+    overflow: clip;
+    border-radius: calc(var(--radius-large) * 1.5);
+    background:
+      radial-gradient(
+        34rem 18rem at 8% 0%,
+        color-mix(in srgb, var(--color-accent) 42%, transparent),
+        transparent 72%
+      ),
+      var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .card :global(:focus-visible) {
+    outline-color: var(--color-peach);
+  }
+
+  .columns {
+    display: grid;
+    gap: 2.5rem 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about {
+    grid-column: 1 / -1;
+  }
+
+  .mark {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-peach);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  .name {
+    margin-top: 1.25rem;
+    font-size: var(--text-title);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .role {
+    max-width: 26ch;
+    text-wrap: balance;
+    margin-top: 0.375rem;
+    color: var(--color-peach);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  h2 {
+    color: color-mix(in srgb, var(--color-paper) 62%, var(--color-ink));
+    font-size: var(--text-label);
+    font-weight: 500;
+  }
+
+  nav ul {
+    margin-top: 0.5rem;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+    font-size: var(--text-small);
+    overflow-wrap: anywhere;
+  }
+
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+    padding-block: 1.25rem;
+    border-top: 1px solid
+      color-mix(in srgb, var(--color-paper) 16%, transparent);
+    color: color-mix(in srgb, var(--color-paper) 74%, var(--color-ink));
+    font-size: var(--text-small);
+  }
+
+  .top {
+    gap: 0.75rem;
+  }
+
+  .round {
+    display: grid;
+    width: var(--size-control);
+    height: var(--size-control);
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    transition: translate 300ms var(--ease-settle);
+  }
+
+  @media (hover: hover) {
+    nav a:hover {
+      color: var(--color-peach);
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+
+    .top:hover .round {
+      translate: 0 -4px;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .columns {
+      grid-template-columns:
+        minmax(0, 4fr) minmax(0, 2fr) minmax(0, 4fr)
+        minmax(0, 2fr);
+    }
+
+    .about {
+      grid-column: auto;
+    }
+
+    .two {
+      columns: 2;
+    }
+  }
+</style>

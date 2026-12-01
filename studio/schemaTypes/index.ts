@@ -8,6 +8,7 @@ import { skill } from './documents/skill.ts';
 import { testimonial } from './documents/testimonial.ts';
 import { codeBlock } from './objects/codeBlock.ts';
 import { duration } from './objects/duration.ts';
+import { faq } from './objects/faq.ts';
 import { imageWithAlt } from './objects/imageWithAlt.ts';
 import { link } from './objects/link.ts';
 import { principle } from './objects/principle.ts';
@@ -43,6 +44,7 @@ export const schemaTypes = [
   duration,
   service,
   principle,
+  faq,
   storyText,
   storyResults,
   storyImage,

@@ -6,6 +6,7 @@ import Expertise from '../components/sections/Expertise.astro';
 import Hero from '../components/sections/Hero.astro';
 import Marquee from '../components/sections/Marquee.astro';
 import Philosophy from '../components/sections/Philosophy.astro';
+import Questions from '../components/sections/Questions.astro';
 import Testimonials from '../components/sections/Testimonials.astro';
 import Work from '../components/sections/Work.astro';
 import Site from '../layouts/Site.astro';
@@ -32,10 +33,14 @@ const schema = site
       {model.services.length > 0 && (
         <Expertise services={model.services} skills={model.skills} />
       )}
-      <Experience items={model.experience} projects={model.projects} />
+      {/* The projects are already shown above: no repeat of them here. */}
+      {model.experience.length > 0 && (
+        <Experience items={model.experience} projects={model.projects} />
+      )}
       {model.about && model.about.principles.length > 0 && (
         <Philosophy principles={model.about.principles} />
       )}
+      {model.faqs.length > 0 && <Questions items={model.faqs} />}
       {model.testimonials.length > 0 && (
         <Testimonials testimonials={model.testimonials} />
       )}

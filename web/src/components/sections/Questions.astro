@@ -1,0 +1,189 @@
+---
+// Common questions as a native accordion: no script is needed to open one.
+import type { PageModel } from '../../lib/site/page.ts';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+interface Props {
+  items: PageModel['faqs'];
+}
+
+const { items } = Astro.props;
+---
+
+<section id="questions" aria-labelledby="questions-heading">
+  <div class="wrap layout">
+    <div>
+      <SectionHeading
+        id="questions"
+        eyebrow="Good to know"
+        title="Questions, *answered*"
+        text="What people usually want to understand before starting a project."
+      />
+      <p class="mark" aria-hidden="true" data-speed="-60">
+        ?
+      </p>
+    </div>
+    <div class="list">
+      {items.map((item, index) => (
+        <details name="questions" open={index === 0} data-reveal>
+          <summary>
+            <span class="number" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <h3>{item.question}</h3>
+            <span class="toggle" aria-hidden="true" />
+          </summary>
+          <p>{item.answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--space-section);
+  }
+
+  .layout {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .mark {
+    display: none;
+    margin-top: 2rem;
+    color: color-mix(in srgb, var(--color-peach) 65%, transparent);
+    font-family: var(--font-serif);
+    font-size: 18rem;
+    font-style: italic;
+    line-height: 0.9;
+  }
+
+  .list {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  details {
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-large);
+    background-color: var(--color-paper);
+    transition:
+      background-color 300ms,
+      border-color 300ms;
+  }
+
+  details[open] {
+    border-color: transparent;
+    background-color: var(--color-blush);
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+    border-radius: var(--radius-large);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .number {
+    display: none;
+    color: var(--color-accent-ink);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
+  }
+
+  h3 {
+    font-size: var(--text-lead);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .toggle {
+    position: relative;
+    width: var(--size-control);
+    height: var(--size-control);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-ink);
+    transition: rotate 400ms var(--ease-settle);
+  }
+
+  .toggle::before,
+  .toggle::after {
+    position: absolute;
+    top: calc(50% - 1px);
+    left: calc(50% - 7px);
+    width: 14px;
+    height: 2px;
+    background-color: var(--color-paper);
+    content: '';
+  }
+
+  .toggle::after {
+    rotate: 90deg;
+  }
+
+  details[open] .toggle {
+    rotate: 135deg;
+  }
+
+  details p {
+    max-width: 58ch;
+    padding: 0 1.5rem 1.75rem;
+  }
+
+  @media (width >= 40rem) {
+    summary {
+      grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    }
+
+    .number {
+      display: block;
+    }
+
+    details p {
+      padding-left: 5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 4rem;
+    }
+
+    .mark {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] p {
+      animation: answer 500ms var(--ease-settle);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details,
+    .toggle {
+      transition: none;
+    }
+  }
+
+  @keyframes answer {
+    from {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+</style>

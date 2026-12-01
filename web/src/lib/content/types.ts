@@ -71,6 +71,7 @@ export interface HomePage {
   headline: string;
   intro?: string | undefined;
   services: Service[];
+  faqs: { question: string; answer: string }[];
 }
 
 export interface AboutPage {
