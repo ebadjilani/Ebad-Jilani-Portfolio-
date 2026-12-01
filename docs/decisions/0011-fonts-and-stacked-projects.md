@@ -12,3 +12,8 @@ Status: Accepted. Amends decision 0010.
   makes sticky positioning ineffective, ScrollTrigger pins them instead.
 - Cards form a plain list on short screens and for reduced motion.
 - Keyboard focus on a covered card scrolls it back into view.
+
+## Later refinement
+
+The incoming card rises out of a slight tilt while its screenshot, phone and
+text settle into place. The card beneath scales back and is shaded.
