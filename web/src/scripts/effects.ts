@@ -133,28 +133,91 @@ function pinProjects() {
   }
 }
 
-/** A covered card settles back as the next one arrives. */
-function recedeProjects() {
+/**
+ * Each card rises out of a slight tilt while its screenshot, phone and words
+ * settle into place. The card beneath sinks back and falls into shade. All of
+ * it follows the scroll, in both directions.
+ */
+function choreographProjects() {
   const list = document.querySelector('[data-stack]');
   if (!list) return;
   const cards = all('[data-stack] > li');
+  // The smoother already eases the scroll; elsewhere a short lag softens it.
+  const scrub = document.documentElement.classList.contains('has-smoother')
+    ? true
+    : 0.4;
+  const wide = window.matchMedia('(min-width: 64rem)').matches;
+  /** From the moment a card appears until it comes to rest. */
+  const journey = (card: HTMLElement, index: number) => ({
+    trigger: list,
+    start: () => `top+=${offsetInList(cards, index)} bottom`,
+    end: () => `top+=${offsetInList(cards, index)} ${restingTop(card)}px`,
+    scrub,
+    invalidateOnRefresh: true,
+  });
+
   cards.forEach((card, index) => {
-    const next = cards[index + 1];
     const sheet = card.querySelector('[data-card]');
-    if (!next || !sheet) return;
-    gsap.to(sheet, {
-      // Earlier cards end up furthest back.
-      scale: 1 - Math.min(cards.length - 1 - index, 4) * 0.018,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: list,
-        start: () => `top+=${offsetInList(cards, index + 1)} bottom`,
-        end: () =>
-          `top+=${offsetInList(cards, index + 1)} ${restingTop(next)}px`,
-        scrub: true,
-        invalidateOnRefresh: true,
-      },
+    if (!sheet) return;
+    const arrival = gsap.timeline({
+      defaults: { ease: 'power2.out', duration: 1 },
+      scrollTrigger: journey(card, index),
     });
+    arrival
+      .fromTo(
+        sheet,
+        {
+          scale: 0.9,
+          rotateX: wide ? 10 : 6,
+          transformPerspective: 1600,
+        },
+        { scale: 1, rotateX: 0 },
+        0,
+      )
+      .fromTo(card.querySelector('[data-screen]'), { y: 110 }, { y: 0 }, 0)
+      .fromTo(
+        card.querySelector('[data-pan]'),
+        { scale: 1.22 },
+        { scale: 1 },
+        0,
+      );
+    const phone = card.querySelector('[data-phone]');
+    if (phone) {
+      arrival.fromTo(
+        phone,
+        { y: 180, rotate: 8 },
+        { y: 0, rotate: 0, duration: 0.75 },
+        0.25,
+      );
+    }
+    // Words follow one another. Opacity only, so links stay reachable by key.
+    // One tween each: a staggered tween would not set every starting state.
+    const words = card.querySelectorAll('[data-copy] > *');
+    words.forEach((word, line) => {
+      arrival.fromTo(
+        word,
+        { y: 56, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.35 },
+        0.4 + (0.25 * line) / Math.max(1, words.length - 1),
+      );
+    });
+
+    const next = cards[index + 1];
+    if (!next) return;
+    // Earlier cards end up furthest back.
+    const depth = Math.min(cards.length - 1 - index, 4);
+    const departure = gsap.timeline({
+      defaults: { ease: 'none', immediateRender: false },
+      scrollTrigger: journey(next, index + 1),
+    });
+    departure
+      .fromTo(sheet, { scale: 1 }, { scale: 1 - depth * 0.028 }, 0)
+      .fromTo(
+        card.querySelector('[data-veil]'),
+        { opacity: 0 },
+        { opacity: 0.34 },
+        0,
+      );
   });
 }
 
@@ -278,6 +341,8 @@ function drawLines() {
   for (const drawing of all('[data-draw]').filter(isBelow)) {
     const strokes = drawing.querySelectorAll('[pathLength]');
     const fills = drawing.querySelectorAll('.fill');
+    // Hidden at once: a staggered tween would leave later strokes showing.
+    gsap.set(strokes, { strokeDasharray: 1, strokeDashoffset: 1 });
     const timeline = gsap.timeline({
       scrollTrigger: { trigger: drawing, start: 'top 85%', once: true },
     });
@@ -377,7 +442,7 @@ export async function start() {
     drawLines,
     magnets,
     () => {
-      if (window.matchMedia(stacking).matches) recedeProjects();
+      if (window.matchMedia(stacking).matches) choreographProjects();
     },
     revealBlocks,
     ...all('[data-lines]')

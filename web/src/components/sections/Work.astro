@@ -1,6 +1,6 @@
 ---
-// Every project as a large card. While scrolling, each card slides up and rests
-// over the one before it. Without room, or with reduced motion, they are a
+// Every project as a large card. While scrolling, each card rises and rests
+// over the one before it, which sinks back into shade. Without room, or with reduced motion, they are a
 // plain list. A whole card links to its case study.
 import type { PageModel } from '../../lib/site/page.ts';
 import Picture from '../content/Picture.astro';
@@ -29,7 +29,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
           {/* Pinning moves this wrapper; scaling moves the card inside. */}
           <div data-pin>
             <div class="card" data-card>
-              <div class="copy">
+              <div class="copy" data-copy>
                 <p class="number" aria-hidden="true">
                   {number(index)}
                   <span>/ {number(projects.length - 1)}</span>
@@ -52,19 +52,24 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
                 <div
                   class="screen"
                   style={`view-transition-name: shot-${project.slug}`}
+                  data-screen
                 >
-                  <Picture
-                    image={project.image}
-                    sizes="(min-width: 80rem) 44rem, (min-width: 64rem) 55vw, 88vw"
-                    class="shot"
-                  />
+                  <div class="pan" data-pan>
+                    <Picture
+                      image={project.image}
+                      sizes="(min-width: 80rem) 44rem, (min-width: 64rem) 55vw, 88vw"
+                      class="shot"
+                    />
+                  </div>
                 </div>
                 {project.phone && (
-                  <div class="phone">
+                  <div class="phone" data-phone>
                     <Picture image={project.phone} sizes="10rem" class="shot" />
                   </div>
                 )}
               </div>
+              {/* Shade that falls on a card as the next one covers it. */}
+              <div class="veil" data-veil aria-hidden="true" />
             </div>
           </div>
         </li>
@@ -102,8 +107,24 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-large);
     background-color: var(--color-paper);
-    box-shadow: 0 -12px 40px -24px rgb(86 44 30 / 40%);
+    box-shadow:
+      0 -28px 60px -34px rgb(40 20 14 / 55%),
+      0 30px 60px -45px rgb(40 20 14 / 45%);
     transform-origin: center top;
+  }
+
+  .veil {
+    position: absolute;
+    z-index: 2;
+    background-color: var(--color-ink);
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pan {
+    width: 100%;
+    height: 100%;
   }
 
   .stage {
@@ -306,20 +327,20 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     }
 
     .project + .project {
-      margin-top: 30vh;
+      margin-top: 36vh;
     }
   }
 
   /* Stacking on wide screens, where cards take the height of the window. */
   @media (width >= 64rem) and (height >= 36rem) and (prefers-reduced-motion: no-preference) {
     .project {
-      --step: 0.875rem;
+      --step: 1rem;
       position: sticky;
       top: var(--rest);
     }
 
     .project + .project {
-      margin-top: 45vh;
+      margin-top: 55vh;
     }
 
     .card {
