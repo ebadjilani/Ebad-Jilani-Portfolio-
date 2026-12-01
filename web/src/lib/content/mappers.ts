@@ -152,6 +152,7 @@ export function toProject(source: Out<typeof schemas.project>): site.Project {
     fullDescription: source.fullDescription,
     technologies: source.technologies,
     story: source.story.map(toStoryBlock),
+    homeCapture: maybeImage(source.homeCapture),
     relatedProjects: toReferences(source.relatedProjects),
     urlCheckedOn: source.urlCheckedOn,
     agencyCredit: source.agencyCredit,

@@ -1,83 +1,44 @@
 ---
-// The whole website is this one page. It appears once there is enough content,
-// including a way to make contact. Gaps are never filled with invention.
-import About from '../components/sections/About.astro';
-import Contact from '../components/sections/Contact.astro';
+// The home page. Gaps are never filled with invention.
+import AboutTeaser from '../components/sections/AboutTeaser.astro';
 import Experience from '../components/sections/Experience.astro';
 import Expertise from '../components/sections/Expertise.astro';
-import Header from '../components/sections/Header.astro';
 import Hero from '../components/sections/Hero.astro';
+import Marquee from '../components/sections/Marquee.astro';
 import Philosophy from '../components/sections/Philosophy.astro';
 import Testimonials from '../components/sections/Testimonials.astro';
 import Work from '../components/sections/Work.astro';
-import Base from '../layouts/Base.astro';
-import {
-  getAboutPage,
-  getExperience,
-  getHomePage,
-  getProjects,
-  getSiteSettings,
-  getSkills,
-  getTestimonials,
-} from '../lib/content/index.ts';
-import { buildPage, isReady } from '../lib/site/page.ts';
+import Site from '../layouts/Site.astro';
+import { loadSite } from '../lib/site/load.ts';
 import { personSchema, websiteSchema } from '../lib/site/schema.ts';
 
-const [settings, home, about, projects, experience, testimonials, skills] =
-  await Promise.all([
-    getSiteSettings(),
-    getHomePage(),
-    getAboutPage(),
-    getProjects(),
-    getExperience(),
-    getTestimonials(),
-    getSkills(),
-  ]);
-const content = {
-  settings,
-  home,
-  about,
-  projects,
-  experience,
-  testimonials,
-  skills,
-};
-const ready = isReady(content) ? content : undefined;
-const model = ready ? buildPage(ready) : undefined;
+const site = await loadSite();
+const model = site?.model;
 const url = Astro.site?.href;
-const schema = ready
-  ? [personSchema(ready.settings, url), websiteSchema(ready.settings, url)]
+const schema = site
+  ? [personSchema(site.settings, url), websiteSchema(site.settings, url)]
   : [];
 ---
 
-{model ? (
-  <Base {...model.meta} schema={schema}>
-    <Header slot="header" name={model.name} links={model.navigation} />
-    <Hero {...model.hero} name={model.name} />
-    <Work projects={model.projects} />
-    {model.about && <About {...model.about} />}
-    {model.services.length > 0 && (
-      <Expertise services={model.services} skills={model.skills} />
-    )}
-    <Experience items={model.experience} projects={model.projects} />
-    {model.about && model.about.principles.length > 0 && (
-      <Philosophy principles={model.about.principles} />
-    )}
-    {model.testimonials.length > 0 && (
-      <Testimonials testimonials={model.testimonials} />
-    )}
-    <Contact
-      slot="footer"
-      {...model.contact}
-      name={model.name}
-      navigation={model.navigation}
-    />
-  </Base>
-) : (
-  <Base title="Ebad Jilani" noindex>
-    <div class="wrap py-16">
-      <h1 class="text-heading">Ebad Jilani</h1>
-      <p class="text-lead text-muted mt-4">Portfolio in progress.</p>
-    </div>
-  </Base>
-)}
+<Site model={model} schema={schema}>
+  {model && (
+    <>
+      <Hero {...model.hero} name={model.name} />
+      <Work projects={model.projects} />
+      {model.services.length > 0 && (
+        <Marquee words={model.services.map((service) => service.title)} />
+      )}
+      {model.about && <AboutTeaser introduction={model.about.introduction} />}
+      {model.services.length > 0 && (
+        <Expertise services={model.services} skills={model.skills} />
+      )}
+      <Experience items={model.experience} projects={model.projects} />
+      {model.about && model.about.principles.length > 0 && (
+        <Philosophy principles={model.about.principles} />
+      )}
+      {model.testimonials.length > 0 && (
+        <Testimonials testimonials={model.testimonials} />
+      )}
+    </>
+  )}
+</Site>

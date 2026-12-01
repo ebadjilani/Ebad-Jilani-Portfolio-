@@ -108,6 +108,7 @@ export const projectBySlugQuery = defineQuery(`
       before ${image},
       after ${image}
     },
+    homeCapture ${image},
     "relatedProjects": relatedProjects[]->${projectReference},
     urlCheckedOn,
     agencyCredit,

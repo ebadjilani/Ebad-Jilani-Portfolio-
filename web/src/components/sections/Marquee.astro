@@ -1,0 +1,64 @@
+---
+// Two giant bands of words that travel as the page is scrolled. Nothing moves on
+// its own, so no pause control is needed. Hidden from assistive technology:
+// the same words appear as ordinary text elsewhere on the site.
+interface Props {
+  words: string[];
+}
+
+const { words } = Astro.props;
+const rows = [words, [...words].reverse()];
+---
+
+<div class="marquee" aria-hidden="true">
+  {rows.map((row, index) => (
+    <div class="row" data-marquee={index % 2 ? '1' : '-1'}>
+      {[...row, ...row].map((word) => (
+        <span>
+          {word}
+          <i>✦</i>
+        </span>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .marquee {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: clamp(3rem, 2rem + 5vw, 6rem);
+    overflow: hidden;
+  }
+
+  .row {
+    display: flex;
+    width: max-content;
+    font-size: clamp(2.75rem, 1rem + 7vw, 7.5rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  /* The second row starts further along and is drawn in outline. */
+  .row:nth-child(2) {
+    margin-left: -40vw;
+    color: var(--color-accent);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  i {
+    margin-inline: 0.5em;
+    color: var(--color-peach);
+    font-size: 0.45em;
+    font-style: normal;
+  }
+</style>

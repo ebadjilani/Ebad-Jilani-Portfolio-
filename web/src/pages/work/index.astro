@@ -1,0 +1,29 @@
+---
+import Marquee from '../../components/sections/Marquee.astro';
+import WorkGrid from '../../components/sections/WorkGrid.astro';
+import PageHero from '../../components/ui/PageHero.astro';
+import Site from '../../layouts/Site.astro';
+import { loadSite } from '../../lib/site/load.ts';
+
+const site = await loadSite();
+const model = site?.model;
+const fields = model?.projects.flatMap((project) => project.industry ?? []);
+---
+
+<Site
+  model={model}
+  title="Work | Ebad Jilani"
+  description="Case studies of the websites and products in Ebad Jilani’s portfolio."
+>
+  {model && (
+    <>
+      <PageHero
+        eyebrow="Portfolio"
+        title="All the *work*"
+        text="Websites and products across several kinds of business. Open any one for its case study."
+      />
+      <WorkGrid projects={model.projects} />
+      {fields && <Marquee words={fields} />}
+    </>
+  )}
+</Site>

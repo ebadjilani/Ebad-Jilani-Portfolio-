@@ -27,6 +27,7 @@ describe('local content', () => {
       assert.ok(project, slug);
       assert.match(project.liveUrl ?? '', /^https:\/\//);
       assert.ok(project.story.length > 0);
+      assert.ok(project.homeCapture);
     }
   });
 

@@ -1,0 +1,37 @@
+---
+// A phone drawn in CSS around a real phone screenshot.
+import type { SiteImage } from '../../lib/content/types.ts';
+import Picture from '../content/Picture.astro';
+
+interface Props {
+  image: SiteImage;
+  class?: string | undefined;
+}
+
+const { image, class: className } = Astro.props;
+---
+
+<div class:list={['phone', className]}>
+  <Picture
+    image={image}
+    sizes="(min-width: 40rem) 18rem, 60vw"
+    class="screen"
+  />
+</div>
+
+<style>
+  .phone {
+    overflow: hidden;
+    padding: 0.375rem;
+    border-radius: 2.25rem;
+    background-color: var(--color-ink);
+    box-shadow: 0 30px 60px -30px rgb(22 19 18 / 70%);
+  }
+
+  .phone :global(.screen) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1.875rem;
+  }
+</style>

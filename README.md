@@ -4,8 +4,9 @@ Personal portfolio website, replacing the current Carrd page.
 
 ## Status
 
-The website is one landing page with the warm editorial design (decisions 0010 to 0012).
-It is merged into `main`, pushed to GitHub and not deployed. Content comes from this
+The website has a home page, a Work page, six case studies and an About page.
+`main` holds the earlier single page. The multi-page version (decision 0013) is
+on `feature/case-studies`, awaiting approval to merge. Content comes from this
 repository because no Sanity project is connected. Search engines are refused
 until launch. Facts still needing confirmation are in
 [docs/open-questions.md](docs/open-questions.md).
@@ -51,10 +52,10 @@ Run from the repository root.
 Commit the files `pnpm typegen` changes. CI runs the checks, tests and build
 once the repository has a GitHub remote.
 
-## Page and content
+## Pages and content
 
-`/` is the whole website. Experience and testimonials appear on it once confirmed
-content exists.
+`/`, `/work`, `/work/<slug>` and `/about`. Experience and testimonials appear once
+confirmed content exists.
 
 Local content is in `web/src/lib/content/local/data.ts` and project captures in
 `web/src/assets/projects/`. Only the six slugs in

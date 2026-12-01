@@ -1,68 +1,74 @@
 ---
-// The closing panel and footer. Direct contact only: a form needs a backend.
+// The closing section and footer of every page: a very large invitation, the
+// ways to make contact and the site's links. A form would need a backend.
 import type { LinkItem, PageModel } from '../../lib/site/page.ts';
-import Accent from '../ui/Accent.astro';
-import Badge from '../ui/Badge.astro';
 import Icon from '../ui/Icon.astro';
 
 type Props = PageModel['contact'] & { name: string; navigation: LinkItem[] };
 
 const { email, links, name, navigation } = Astro.props;
 const others = links.filter((link) => !link.href.startsWith('mailto:'));
+const primary = email ? `mailto:${email}` : others[0]?.href;
+const path = Astro.url.pathname.replace(/(?<=.)\/$/, '');
+// Same-page sections are reached by their anchor alone.
+const local = (href: string) =>
+  path === '/' && href.startsWith('/#') ? href.slice(1) : href;
 ---
 
 <footer>
-  <div class="wrap">
-    <section id="contact" aria-labelledby="contact-heading">
-      <Badge text="Contact" />
-      <h2 id="contact-heading" class="text-heading" data-lines>
-        <Accent text="Let’s make something *worth keeping*" />
+  <section id="contact" aria-labelledby="contact-heading">
+    <div class="wrap">
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact-heading" data-lines>
+        Let’s make something <em class="accent">worth keeping</em>
       </h2>
-      <p class="lead" data-reveal>
-        Tell me what you are building, who it is for and when you need it.
-      </p>
-      {email && (
-        <p data-reveal>
-          <a class="email" href={`mailto:${email}`}>
-            {email}
+      <div class="action">
+        <div class="details" data-reveal>
+          <p class="lead">
+            Tell me what you are building, who it is for and when you need it.
+          </p>
+          {email && (
+            <a class="email" href={`mailto:${email}`}>
+              {email}
+            </a>
+          )}
+          {others.length > 0 && (
+            <ul>
+              {others.map((link) => (
+                <li>
+                  <a class="chip" href={link.href}>
+                    {link.label}
+                    <Icon name="arrow" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {primary && (
+          <a class="orb" href={primary} data-magnet>
+            <span>Say hello</span>
+            <Icon name="arrow" size={28} />
           </a>
-        </p>
-      )}
-      <ul class="actions" data-reveal>
-        {email && (
-          <li>
-            <a class="button button-solid" href={`mailto:${email}`}>
-              Email me
-              <Icon name="arrow" />
-            </a>
-          </li>
         )}
-        {others.map((link) => (
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap end">
+    <nav aria-label="Footer">
+      <ul>
+        {navigation.map((link) => (
           <li>
-            <a class="button" href={link.href}>
-              {link.label}
-              <Icon name="arrow" />
-            </a>
+            <a href={local(link.href)}>{link.label}</a>
           </li>
         ))}
       </ul>
-    </section>
-
-    <div class="end">
-      <nav aria-label="Footer">
-        <ul>
-          {navigation.map((link) => (
-            <li>
-              <a href={link.href}>{link.label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <a class="top" href="#top">
-        Back to top
-        <Icon name="up" />
-      </a>
-    </div>
+    </nav>
+    <a href="#top">
+      Back to top
+      <Icon name="up" />
+    </a>
   </div>
   <p class="signature" aria-hidden="true" data-signature>
     {name}
@@ -75,38 +81,63 @@ const others = links.filter((link) => !link.href.startsWith('mailto:'));
 <style>
   footer {
     overflow: clip;
-    padding-top: var(--space-section);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  footer :global(:focus-visible) {
+    outline-color: var(--color-peach);
   }
 
   section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
-    padding: clamp(3rem, 1.5rem + 6vw, 6.5rem) 1.25rem;
-    border-radius: var(--radius-large);
-    background:
-      radial-gradient(
-        40rem 24rem at 50% 108%,
-        color-mix(in srgb, var(--color-peach) 80%, transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        30rem 20rem at 8% 0%,
-        color-mix(in srgb, var(--color-peach) 35%, transparent),
-        transparent 70%
-      ),
-      var(--color-blush);
-    text-align: center;
+    padding-block: var(--space-section);
+    background: radial-gradient(
+      60rem 36rem at 85% 100%,
+      color-mix(in srgb, var(--color-accent) 55%, transparent),
+      transparent 70%
+    );
+  }
+
+  .eyebrow {
+    color: var(--color-peach);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
   }
 
   h2 {
-    max-width: 15ch;
+    max-width: 12ch;
+    margin-top: 1rem;
+    font-size: clamp(3rem, 1rem + 8vw, 8.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.02;
   }
 
-  /* Large text only: the accent is darkened for the warm panel. */
   h2 :global(.accent) {
-    color: var(--color-accent-ink);
+    color: var(--color-peach);
+  }
+
+  .action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .lead,
+  .end,
+  .legal {
+    color: color-mix(in srgb, var(--color-paper) 74%, var(--color-ink));
   }
 
   .lead {
@@ -118,21 +149,46 @@ const others = links.filter((link) => !link.href.startsWith('mailto:'));
     display: inline-block;
     min-height: var(--size-control);
     border-bottom: 1px solid
-      color-mix(in srgb, var(--color-ink) 35%, transparent);
+      color-mix(in srgb, var(--color-paper) 45%, transparent);
     font-size: clamp(1.25rem, 0.6rem + 2.8vw, 2.5rem);
     font-weight: 500;
-    letter-spacing: -0.02em;
     line-height: 1.5;
     overflow-wrap: anywhere;
     transition: border-color 250ms;
   }
 
-  .actions {
+  .details ul {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.875rem;
-    margin-top: 0.5rem;
+    gap: 0.75rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--size-control);
+    padding-inline: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 30%, transparent);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .orb {
+    display: grid;
+    width: clamp(9rem, 7rem + 9vw, 14rem);
+    flex: none;
+    place-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-peach);
+    color: var(--color-ink);
+    font-size: var(--text-lead);
+    font-weight: 600;
+    aspect-ratio: 1;
+    transition: background-color 250ms;
   }
 
   .end {
@@ -141,8 +197,9 @@ const others = links.filter((link) => !link.href.startsWith('mailto:'));
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 2rem;
-    padding-block: 2.5rem 1rem;
-    color: var(--color-muted);
+    padding-block: 1.5rem;
+    border-top: 1px solid
+      color-mix(in srgb, var(--color-paper) 18%, transparent);
     font-size: var(--text-small);
   }
 
@@ -165,15 +222,15 @@ const others = links.filter((link) => !link.href.startsWith('mailto:'));
     padding: 0 0.5rem 0.14em;
     background: linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--color-accent) 55%, transparent),
-      color-mix(in srgb, var(--color-peach) 20%, transparent)
+      color-mix(in srgb, var(--color-peach) 60%, transparent),
+      color-mix(in srgb, var(--color-accent) 12%, transparent)
     );
     background-clip: text;
     color: transparent;
     font-family: var(--font-serif);
-    font-size: 17.5vw;
+    font-size: 17vw;
     font-style: italic;
-    line-height: 1.05;
+    line-height: 1.1;
     text-align: center;
     white-space: nowrap;
     user-select: none;
@@ -181,18 +238,23 @@ const others = links.filter((link) => !link.href.startsWith('mailto:'));
 
   .legal {
     padding: 0 var(--space-gutter) 1.5rem;
-    color: var(--color-muted);
     font-size: var(--text-small);
     text-align: center;
   }
 
   @media (hover: hover) {
     .email:hover {
-      border-color: var(--color-ink);
+      border-color: var(--color-paper);
     }
 
+    .chip:hover,
     .end a:hover {
-      color: var(--color-fg);
+      border-color: var(--color-paper);
+      color: var(--color-paper);
+    }
+
+    .orb:hover {
+      background-color: var(--color-paper);
     }
   }
 </style>

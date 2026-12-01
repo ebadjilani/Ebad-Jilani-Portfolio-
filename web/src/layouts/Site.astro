@@ -1,0 +1,35 @@
+---
+// A page of the website: navigation, the page itself and the contact footer.
+// Without enough content it shows a holding message instead.
+import type { ComponentProps } from 'astro/types';
+import Contact from '../components/sections/Contact.astro';
+import Header from '../components/sections/Header.astro';
+import type { PageModel } from '../lib/site/page.ts';
+import Base from './Base.astro';
+
+type Props = Partial<ComponentProps<typeof Base>> & {
+  model?: PageModel | undefined;
+};
+
+const { model, title, ...meta } = Astro.props;
+---
+
+{model ? (
+  <Base {...model.meta} {...meta} title={title ?? model.meta.title}>
+    <Header slot="header" name={model.name} links={model.navigation} />
+    <slot />
+    <Contact
+      slot="footer"
+      {...model.contact}
+      name={model.name}
+      navigation={model.navigation}
+    />
+  </Base>
+) : (
+  <Base title="Ebad Jilani" noindex>
+    <div class="wrap py-16">
+      <h1 class="text-heading">Ebad Jilani</h1>
+      <p class="text-lead text-muted mt-4">Portfolio in progress.</p>
+    </div>
+  </Base>
+)}

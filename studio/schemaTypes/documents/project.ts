@@ -65,6 +65,12 @@ export const project = defineType({
       type: 'imageWithAlt',
     }),
     defineField({
+      name: 'homeCapture',
+      title: 'Full home page screenshot',
+      type: 'imageWithAlt',
+      description: 'One tall image of the whole home page, for the case study.',
+    }),
+    defineField({
       name: 'accent',
       title: 'Accent colour',
       type: 'string',

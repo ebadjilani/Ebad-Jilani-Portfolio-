@@ -1,8 +1,20 @@
-// Lists the one page. Empty until PUBLIC_SITE_URL gives it an address.
+// Lists every page. Empty until PUBLIC_SITE_URL gives the site an address.
 import type { APIRoute } from 'astro';
+import { loadSite } from '../lib/site/load.ts';
 
-export const GET: APIRoute = ({ site }) => {
-  const urls = site ? [`  <url><loc>${site.href}</loc></url>`] : [];
+export const GET: APIRoute = async ({ site }) => {
+  const model = (await loadSite())?.model;
+  const paths = model
+    ? [
+        '/',
+        '/work',
+        ...(model.about ? ['/about'] : []),
+        ...model.projects.flatMap((project) => project.href ?? []),
+      ]
+    : [];
+  const urls = site
+    ? paths.map((path) => `  <url><loc>${new URL(path, site).href}</loc></url>`)
+    : [];
   return new Response(
     [
       '<?xml version="1.0" encoding="UTF-8"?>',

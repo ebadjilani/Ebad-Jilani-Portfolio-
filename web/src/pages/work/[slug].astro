@@ -1,0 +1,722 @@
+---
+// One case study per approved project, built from published content only.
+import type { GetStaticPaths } from 'astro';
+import BrowserFrame from '../../components/case/BrowserFrame.astro';
+import PhoneFrame from '../../components/case/PhoneFrame.astro';
+import Picture from '../../components/content/Picture.astro';
+import RichText from '../../components/content/RichText.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Site from '../../layouts/Site.astro';
+import { getProjectBySlug, getProjects } from '../../lib/content/index.ts';
+import { buildCaseStudy } from '../../lib/site/case.ts';
+import { loadSite } from '../../lib/site/load.ts';
+import { casePath, sortProjects } from '../../lib/site/page.ts';
+
+export const getStaticPaths = (async () => {
+  const projects = sortProjects(await getProjects()).filter(
+    (project) => project.hasCaseStudy,
+  );
+  return projects.map((project, index) => {
+    const next = projects[(index + 1) % projects.length];
+    return {
+      params: { slug: project.slug },
+      props: {
+        position: index + 1,
+        total: projects.length,
+        next: next && next.slug !== project.slug ? next : undefined,
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const { slug } = Astro.params;
+const { position, total, next } = Astro.props;
+const [site, project] = await Promise.all([loadSite(), getProjectBySlug(slug)]);
+if (!project) throw new Error(`No project "${slug}".`);
+const study = buildCaseStudy(project);
+const number = (value: number) => String(value).padStart(2, '0');
+const facts = [
+  ['Field', study.industry],
+  ['My role', study.role],
+  ['Client', study.client],
+  ['Technologies', study.technologies.join(', ')],
+].filter((fact): fact is [string, string] => Boolean(fact[1]));
+// The project's own colour, used for light only, never behind small text.
+const accent = study.accent ? `--brand: ${study.accent}` : undefined;
+---
+
+<Site
+  model={site?.model}
+  title={study.seo.title ?? `${study.title} case study | Ebad Jilani`}
+  description={study.seo.description ?? study.summary}
+  image={study.seo.image ?? study.cover}
+>
+  <article style={accent}>
+    <header id="top" class="intro">
+      <div class="glow" aria-hidden="true" data-speed="60"></div>
+      <div class="wrap">
+        <a class="back" href="/work">
+          <span class="flip">
+            <Icon name="arrow" />
+          </span>
+          All work
+        </a>
+        <p class="count">
+          Case study {number(position)} <span>/ {number(total)}</span>
+        </p>
+        <h1 class="title enter">{study.title}</h1>
+        {study.industry && <p class="industry enter">{study.industry}</p>}
+        <div class="lead-row enter">
+          <p class="summary">{study.summary}</p>
+          {facts.length > 0 && (
+            <dl>
+              {facts.map(([term, value]) => (
+                <div>
+                  <dt>{term}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        <div class="cover" data-tilt>
+          <BrowserFrame label={study.title}>
+            <div
+              class="cover-shot"
+              style={`view-transition-name: shot-${study.slug}`}
+            >
+              <Picture
+                image={study.cover}
+                sizes="(min-width: 80rem) 72rem, 92vw"
+                priority
+                class="fill"
+              />
+            </div>
+          </BrowserFrame>
+          {study.phone && (
+            <div class="float" data-speed="-90">
+              <PhoneFrame image={study.phone} />
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+
+    {study.overview.length > 0 && (
+      <section class="overview" aria-labelledby="overview-heading">
+        <div class="wrap split">
+          <div>
+            <Badge text="Overview" />
+            <h2 id="overview-heading" class="text-heading" data-lines>
+              The <em class="accent">project</em>
+            </h2>
+          </div>
+          <div>
+            <div class="statement" data-reveal>
+              <RichText value={study.overview} />
+            </div>
+            {study.context && (
+              <div class="context" data-reveal>
+                <h3 class="text-title">
+                  {study.context.heading ?? 'Who it serves'}
+                </h3>
+                <RichText value={study.context.body} />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {study.capture && (
+      <section class="home-page" aria-labelledby="capture-heading">
+        <div class="wrap">
+          <div class="capture-head">
+            <h2 id="capture-heading" class="text-heading">
+              The home <em class="accent">page</em>
+            </h2>
+            <p>Scroll to move through the real home page, top to bottom.</p>
+          </div>
+          <div data-capture-pin>
+            <BrowserFrame label={`${study.title} — home`}>
+              <div
+                class="viewport"
+                role="region"
+                aria-label={`${study.title} home page, scrollable`}
+                tabindex="0"
+                data-capture
+              >
+                <Picture
+                  image={study.capture}
+                  sizes="(min-width: 80rem) 72rem, 92vw"
+                  class="tall"
+                />
+              </div>
+            </BrowserFrame>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {study.features && study.features.items.length > 0 && (
+      <section class="features" aria-labelledby="features-heading">
+        <div class="wrap">
+          <Badge text="Features" />
+          <h2 id="features-heading" class="text-heading" data-lines>
+            {study.features.heading ?? 'What the site offers'}
+          </h2>
+          <ol>
+            {study.features.items.map((item, index) => (
+              <li data-reveal>
+                <span aria-hidden="true">{number(index + 1)}</span>
+                <p>{item}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
+
+    {study.screens.length > 0 && (
+      <section class="screens" aria-labelledby="screens-heading">
+        <div class="wrap">
+          <h2 id="screens-heading" class="text-heading" data-lines>
+            Up <em class="accent">close</em>
+          </h2>
+          <div class="gallery">
+            {study.screens.map((image) => (
+              <figure data-image>
+                <BrowserFrame label={study.title}>
+                  <div class="zoom">
+                    <div data-zoom>
+                      <Picture
+                        image={image}
+                        sizes="(min-width: 64rem) 48rem, 92vw"
+                        class="fill"
+                      />
+                    </div>
+                  </div>
+                </BrowserFrame>
+                {image.caption && <figcaption>{image.caption}</figcaption>}
+              </figure>
+            ))}
+            {study.phone && (
+              <div class="pocket" data-speed="-70">
+                <PhoneFrame image={study.phone} />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {study.identity && (
+      <section class="identity" aria-labelledby="identity-heading">
+        <div class="wrap split">
+          <div class="swatches" aria-hidden="true">
+            <span data-speed="-30"></span>
+            <span data-speed="20"></span>
+            <span data-speed="-60"></span>
+          </div>
+          <div>
+            <Badge text="Visual identity" />
+            <h2 id="identity-heading" class="text-heading" data-lines>
+              Look and <em class="accent">feel</em>
+            </h2>
+            <div class="statement" data-reveal>
+              <RichText value={study.identity.body} />
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {(study.more.length > 0 || study.results.length > 0) && (
+      <div class="wrap extra">
+        {study.more.map((block) => (
+          <section data-reveal>
+            <h2 class="text-title">
+              {block.heading ??
+                block.section.charAt(0).toUpperCase() + block.section.slice(1)}
+            </h2>
+            <RichText value={block.body} />
+          </section>
+        ))}
+        {study.results.length > 0 && (
+          <section data-reveal>
+            <h2 class="text-title">Results</h2>
+            <ul>
+              {study.results.map((result) => (
+                <li>
+                  {result.statement} <small>({result.basis})</small>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    )}
+
+    {next && (
+      <nav class="next" aria-label="Next case study">
+        <div class="wrap">
+          <a href={casePath(next.slug)}>
+            <span class="label">Next case study</span>
+            <span class="name">
+              {next.title}
+              <span class="round">
+                <Icon name="arrow" size={28} />
+              </span>
+            </span>
+            <span class="peek" data-speed="-50">
+              <Picture
+                image={next.coverImage}
+                sizes="(min-width: 64rem) 28rem, 80vw"
+                class="fill"
+              />
+            </span>
+          </a>
+        </div>
+      </nav>
+    )}
+  </article>
+</Site>
+
+<style>
+  article {
+    --brand: var(--color-peach);
+  }
+
+  .intro {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: 7rem var(--space-section);
+  }
+
+  .glow {
+    position: absolute;
+    z-index: -1;
+    inset: -10% -10% 0;
+    background:
+      radial-gradient(
+        44rem 34rem at 78% 18%,
+        color-mix(in srgb, var(--brand) 42%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        40rem 32rem at 12% 62%,
+        color-mix(in srgb, var(--color-peach) 45%, transparent),
+        transparent 70%
+      );
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--size-control);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .flip {
+    display: inline-flex;
+    rotate: -135deg;
+  }
+
+  .count {
+    margin-top: 2rem;
+    color: var(--color-accent-ink);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
+  }
+
+  .count span {
+    color: var(--color-muted);
+  }
+
+  .title {
+    margin-top: 0.5rem;
+    font-size: clamp(3rem, 1rem + 9vw, 9.5rem);
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+  }
+
+  .industry {
+    color: var(--color-accent-ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 1rem + 2.2vw, 3rem);
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  .lead-row {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+  }
+
+  .summary {
+    max-width: 46ch;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 3rem;
+    align-content: start;
+  }
+
+  dt {
+    color: var(--color-muted);
+    font-size: var(--text-label);
+  }
+
+  dd {
+    margin-top: 0.25rem;
+    font-weight: 600;
+  }
+
+  .cover {
+    position: relative;
+    margin-top: clamp(2.5rem, 2rem + 3vw, 5rem);
+  }
+
+  .cover-shot,
+  .zoom {
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+  }
+
+  .zoom > div {
+    width: 100%;
+    height: 100%;
+  }
+
+  article :global(.fill) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .float {
+    position: absolute;
+    right: -0.25rem;
+    bottom: -3rem;
+    width: clamp(5.5rem, 18vw, 14rem);
+  }
+
+  section {
+    padding-block: var(--space-section);
+  }
+
+  .split {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  h2 {
+    margin-top: 1.25rem;
+  }
+
+  .statement :global(.rich) {
+    color: var(--color-fg);
+    font-size: var(--text-statement);
+    line-height: 1.32;
+  }
+
+  h2 + .statement {
+    margin-top: 1.5rem;
+  }
+
+  .context {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .context :global(.rich) {
+    margin-top: 0.75rem;
+  }
+
+  .home-page {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .home-page :global(.accent) {
+    color: var(--color-peach);
+  }
+
+  .home-page :global(.browser) {
+    color: var(--color-fg);
+  }
+
+  .home-page :global(:focus-visible) {
+    outline-color: var(--color-peach);
+  }
+
+  .capture-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .capture-head h2 {
+    margin-top: 0;
+  }
+
+  .capture-head p {
+    color: color-mix(in srgb, var(--color-paper) 72%, var(--color-ink));
+  }
+
+  /* Without the animation the window can be scrolled by hand. */
+  .viewport {
+    height: min(68svh, 42rem);
+    overflow-y: auto;
+    background-color: var(--color-paper);
+  }
+
+  .viewport :global(.tall) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .viewport:global(.is-driven) {
+    overflow: hidden;
+  }
+
+  .features {
+    background: var(--color-blush);
+  }
+
+  .features ol {
+    display: grid;
+    gap: 1px;
+    margin-top: 3rem;
+    overflow: hidden;
+    border-radius: var(--radius-large);
+  }
+
+  .features li {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    min-height: 12rem;
+    padding: 1.75rem;
+    background-color: var(--color-paper);
+  }
+
+  .features li span {
+    color: var(--color-accent);
+    font-family: var(--font-serif);
+    font-size: 3rem;
+    font-style: italic;
+    line-height: 1;
+  }
+
+  .features li p {
+    font-size: var(--text-lead);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* The last tile stretches so the grid never leaves a hole. */
+  .features li:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .gallery {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 3rem;
+  }
+
+  figcaption {
+    margin-top: 1rem;
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  .pocket {
+    width: min(60%, 17rem);
+    margin-inline: auto;
+  }
+
+  .identity {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .swatches {
+    position: relative;
+    min-height: 18rem;
+  }
+
+  .swatches span {
+    position: absolute;
+    width: 52%;
+    border-radius: var(--radius-pill);
+    aspect-ratio: 1;
+  }
+
+  .swatches span:nth-child(1) {
+    top: 0;
+    left: 4%;
+    background-color: var(--brand);
+  }
+
+  .swatches span:nth-child(2) {
+    top: 22%;
+    left: 30%;
+    background-color: color-mix(in srgb, var(--brand) 45%, var(--color-peach));
+    mix-blend-mode: multiply;
+  }
+
+  .swatches span:nth-child(3) {
+    top: 44%;
+    left: 12%;
+    width: 32%;
+    background-color: var(--color-ink);
+  }
+
+  .extra {
+    display: grid;
+    gap: 3rem;
+    padding-bottom: var(--space-section);
+  }
+
+  .extra section {
+    padding: 0;
+  }
+
+  .next {
+    overflow: clip;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .next a {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding-block: var(--space-section) 0;
+  }
+
+  .label {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: clamp(2.5rem, 1rem + 6vw, 6.5rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  .round {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    transition:
+      rotate 500ms var(--ease-settle),
+      background-color 250ms;
+  }
+
+  .peek {
+    display: block;
+    width: min(100%, 28rem);
+    margin: 1rem 0 -2rem auto;
+    overflow: hidden;
+    border-radius: var(--radius-large) var(--radius-large) 0 0;
+    box-shadow: var(--shadow-soft);
+    aspect-ratio: 16 / 10;
+  }
+
+  @media (hover: hover) {
+    .next a:hover .round {
+      background-color: var(--color-accent-ink);
+      rotate: 45deg;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .features ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .lead-row {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+    }
+
+    .split {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: 4rem;
+    }
+
+    .features ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Five features: two share the second row. */
+    .features li:last-child:nth-child(3n + 2) {
+      grid-column: span 2;
+    }
+
+    .features li:last-child:nth-child(3n) {
+      grid-column: auto;
+    }
+
+    .gallery {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 3fr);
+      column-gap: 4rem;
+      align-items: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .enter {
+      animation: rise 900ms var(--ease-settle) backwards;
+    }
+
+    .industry {
+      animation-delay: 100ms;
+    }
+
+    .lead-row {
+      animation-delay: 200ms;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 2rem;
+    }
+  }
+</style>

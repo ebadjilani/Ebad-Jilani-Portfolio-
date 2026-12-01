@@ -74,11 +74,11 @@ describe('page', () => {
     );
   });
 
-  it('links only to sections it shows', () => {
+  it('links only to pages and sections it shows', () => {
     const bare = buildPage(ready);
     assert.deepEqual(
       bare.navigation.map((link) => link.href),
-      ['#top', '#work', '#contact'],
+      ['/', '/work', '#contact'],
     );
     assert.equal(bare.about, undefined);
     const full = buildPage({
@@ -87,8 +87,24 @@ describe('page', () => {
     });
     assert.deepEqual(
       full.navigation.map((link) => link.href),
-      ['#top', '#work', '#about', '#contact'],
+      ['/', '/work', '/about', '#contact'],
     );
+  });
+
+  it('sends a project to its case study, never its live website', () => {
+    const liveUrl = 'https://www.example.com/a';
+    const page = buildPage({
+      ...ready,
+      projects: [
+        project('One', { liveUrl, hasCaseStudy: true }),
+        project('Two', { liveUrl }),
+      ],
+    });
+    assert.deepEqual(
+      page.projects.map((p) => p.href),
+      ['/work/one', undefined],
+    );
+    assert.ok(!JSON.stringify(page.projects).includes('example.com'));
   });
 
   it('claims availability only when it is stated', () => {
@@ -121,17 +137,6 @@ describe('page', () => {
     assert.deepEqual(accentParts('Five * five'), [
       { text: 'Five * five', accent: false },
     ]);
-  });
-
-  it('names a project website by its domain', () => {
-    const page = buildPage({
-      ...ready,
-      projects: [project('One', { liveUrl: 'https://www.example.com/a' })],
-    });
-    assert.deepEqual(page.projects[0]?.link, {
-      href: 'https://www.example.com/a',
-      label: 'example.com',
-    });
   });
 
   it('offers only the contacts that exist', () => {

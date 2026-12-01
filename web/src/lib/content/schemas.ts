@@ -279,6 +279,7 @@ export const project = z
     fullDescription: richText,
     technologies: list(technology),
     story: list(storyBlock),
+    homeCapture: image.optional(),
     relatedProjects: list(projectReference),
     urlCheckedOn: date.optional(),
     agencyCredit: text.optional(),

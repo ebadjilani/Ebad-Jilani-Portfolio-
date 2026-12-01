@@ -1,6 +1,6 @@
 ---
-// A floating pill of links to sections of this page. No menu is needed: the
-// narrowest screens show the three that matter most.
+// A floating pill of links to the site's pages. No menu is needed: the narrowest
+// screens show the three that matter most.
 import type { LinkItem } from '../../lib/site/page.ts';
 
 interface Props {
@@ -15,19 +15,29 @@ const initials = name
   .join('')
   .slice(0, 2);
 // Hidden on small screens.
-const secondary = ['#top', '#expertise'];
+const secondary = ['/', '/#expertise'];
+const path = Astro.url.pathname.replace(/(?<=.)\/$/, '');
+// Same-page sections are reached by their anchor alone.
+const local = (href: string) =>
+  path === '/' && href.startsWith('/#') ? href.slice(1) : href;
+// A case study belongs to the Work page.
+const current = (href: string) =>
+  href === path || (href === '/work' && path.startsWith('/work/'));
 ---
 
 <header>
   <nav aria-label="Main">
-    <a class="mark" href="#top">
+    <a class="mark" href="/">
       <span class="disc">{initials}</span>
-      <span class="sr-only">, {name}, back to the top</span>
+      <span class="sr-only">, {name}, home</span>
     </a>
     <ul>
       {links.map((link) => (
         <li class:list={{ wide: secondary.includes(link.href) }}>
-          <a href={link.href} data-nav>
+          <a
+            href={local(link.href)}
+            aria-current={current(link.href) ? 'page' : undefined}
+          >
             {link.label}
           </a>
         </li>
@@ -54,7 +64,7 @@ const secondary = ['#top', '#expertise'];
     padding: 0.375rem 0.5rem 0.375rem 0.375rem;
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-pill);
-    background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    background-color: color-mix(in srgb, var(--color-surface) 96%, transparent);
     box-shadow: var(--shadow-soft);
     backdrop-filter: blur(16px) saturate(1.4);
     pointer-events: auto;
@@ -100,7 +110,7 @@ const secondary = ['#top', '#expertise'];
       background-color 200ms;
   }
 
-  ul a[aria-current='true'] {
+  ul a[aria-current='page'] {
     background-color: var(--color-paper);
     color: var(--color-fg);
     font-weight: 600;

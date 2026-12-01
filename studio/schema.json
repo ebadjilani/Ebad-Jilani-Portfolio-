@@ -1745,6 +1745,14 @@
         },
         "optional": true
       },
+      "homeCapture": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "imageWithAlt"
+        },
+        "optional": true
+      },
       "accent": {
         "type": "objectAttribute",
         "value": {

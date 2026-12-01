@@ -1,5 +1,6 @@
 ---
-// Working principles, set large and staggered over a band of warm light.
+// Working principles along a line that draws itself while scrolling, with the
+// cards alternating on either side.
 import type { PageModel } from '../../lib/site/page.ts';
 import SectionHeading from '../ui/SectionHeading.astro';
 
@@ -17,23 +18,29 @@ const { principles } = Astro.props;
       eyebrow="How I work"
       title="A working *philosophy*"
     />
-    <ol>
-      {principles.map((principle, index) => (
-        <li data-reveal>
-          <p class="numeral" aria-hidden="true">
-            {index + 1}
-          </p>
-          <h3 class="text-title">{principle.title}</h3>
-          <p class="text">{principle.text}</p>
-        </li>
-      ))}
-    </ol>
+    <div class="path">
+      <div class="line" aria-hidden="true">
+        <span data-grow></span>
+      </div>
+      <ol>
+        {principles.map((principle, index) => (
+          <li data-reveal>
+            <span class="node" aria-hidden="true">
+              {index + 1}
+            </span>
+            <div class="card">
+              <h3 class="text-title">{principle.title}</h3>
+              <p>{principle.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
 </section>
 
 <style>
   section {
-    position: relative;
     padding-block: var(--space-section);
     background:
       radial-gradient(
@@ -49,58 +56,90 @@ const { principles } = Astro.props;
       var(--color-blush);
   }
 
-  ol {
-    display: grid;
-    gap: 3rem;
+  .path {
+    position: relative;
     margin-top: clamp(3rem, 2rem + 3vw, 5rem);
   }
 
+  .line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1.75rem;
+    width: 2px;
+    background-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  .line span {
+    display: block;
+    height: 100%;
+    background-color: var(--color-accent);
+    transform-origin: top;
+  }
+
+  ol {
+    display: grid;
+    gap: 2rem;
+  }
+
   li {
-    padding-top: 1.5rem;
-    border-top: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.625rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
   }
 
-  .numeral {
-    margin-bottom: 1.25rem;
-    color: var(--color-accent);
+  .node {
+    display: grid;
+    width: 3.625rem;
+    height: 3.625rem;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-ink);
+    color: var(--color-peach);
     font-family: var(--font-serif);
-    font-size: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
+    font-size: 1.75rem;
     font-style: italic;
-    line-height: 0.8;
   }
 
-  .text {
-    max-width: 40ch;
+  .card {
+    padding: 1.75rem;
+    border-radius: var(--radius-large);
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .card p {
     margin-top: 0.75rem;
-    /* Darker than muted: this sits on blush and peach. */
-    color: color-mix(in srgb, var(--color-ink) 82%, var(--color-blush));
-  }
-
-  @media (width >= 40rem) {
-    ol {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 4rem;
-    }
+    color: var(--color-muted);
   }
 
   @media (width >= 64rem) {
+    .line {
+      left: calc(50% - 1px);
+    }
+
     ol {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      column-gap: 2.5rem;
-      padding-bottom: 3rem;
+      gap: 0;
     }
 
-    /* A gentle step down from left to right. */
-    li:nth-child(2) {
-      translate: 0 1rem;
+    li {
+      grid-template-columns: minmax(0, 1fr) 3.625rem minmax(0, 1fr);
+      column-gap: 3rem;
+      padding-block: 1.25rem;
     }
 
-    li:nth-child(3) {
-      translate: 0 2rem;
+    .node {
+      grid-area: 1 / 2;
     }
 
-    li:nth-child(4) {
-      translate: 0 3rem;
+    .card {
+      grid-area: 1 / 1;
+    }
+
+    li:nth-child(even) .card {
+      grid-area: 1 / 3;
     }
   }
 </style>

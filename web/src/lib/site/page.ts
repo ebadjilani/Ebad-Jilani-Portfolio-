@@ -72,21 +72,22 @@ export function accentParts(text: string) {
     .filter((part) => part.text);
 }
 
-const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+/** Where a project's case study lives. */
+export const casePath = (slug: string) => `/work/${slug}`;
 
 export function buildPage(content: ReadyContent) {
   const { settings, home, about, experience, testimonials } = content;
   const links = contactLinks(settings);
   const projects = sortProjects(content.projects).map((project) => ({
+    slug: project.slug,
     title: project.title,
     summary: project.shortDescription,
     industry: project.industry,
     role: project.myRole,
     image: project.coverImage,
     phone: project.mobileImage,
-    link: project.liveUrl
-      ? { href: project.liveUrl, label: domain(project.liveUrl) }
-      : undefined,
+    // Live websites are not linked: visitors read the case study.
+    href: project.hasCaseStudy ? casePath(project.slug) : undefined,
   }));
   const hasAbout = Boolean(
     about?.introduction || about?.biography.length || about?.principles.length,
@@ -101,11 +102,11 @@ export function buildPage(content: ReadyContent) {
       image: settings.defaultSeo.image,
     },
     navigation: [
-      { label: 'Home', href: '#top' },
-      { label: 'Work', href: '#work' },
-      ...(hasAbout ? [{ label: 'About', href: '#about' }] : []),
+      { label: 'Home', href: '/' },
+      { label: 'Work', href: '/work' },
+      ...(hasAbout ? [{ label: 'About', href: '/about' }] : []),
       ...(home.services.length > 0
-        ? [{ label: 'Expertise', href: '#expertise' }]
+        ? [{ label: 'Expertise', href: '/#expertise' }]
         : []),
       { label: 'Contact', href: '#contact' },
     ],

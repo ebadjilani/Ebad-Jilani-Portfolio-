@@ -1,0 +1,84 @@
+---
+// The opening of an inner page: an eyebrow, a very large heading and a line.
+import Accent from './Accent.astro';
+import Badge from './Badge.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  text?: string | undefined;
+}
+
+const { eyebrow, title, text } = Astro.props;
+---
+
+<header id="top">
+  <div class="glow" aria-hidden="true" data-speed="60"></div>
+  <div class="wrap">
+    <Badge text={eyebrow} />
+    <h1 class="enter">
+      <Accent text={title} />
+    </h1>
+    {text && <p class="enter">{text}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  header {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: 9rem clamp(3rem, 2rem + 4vw, 6rem);
+  }
+
+  .glow {
+    position: absolute;
+    z-index: -1;
+    inset: -20% -10% 0;
+    background:
+      radial-gradient(
+        40rem 30rem at 82% 30%,
+        color-mix(in srgb, var(--color-peach) 65%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        32rem 26rem at 6% 20%,
+        var(--color-blush),
+        transparent 72%
+      );
+  }
+
+  h1 {
+    max-width: 13ch;
+    margin-top: 1.5rem;
+    font-size: clamp(3.25rem, 1rem + 8vw, 8.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  p {
+    max-width: 48ch;
+    margin-top: 1.75rem;
+    color: var(--color-muted);
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .enter {
+      animation: rise 1000ms var(--ease-settle) backwards;
+    }
+
+    p.enter {
+      animation-delay: 150ms;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 2rem;
+    }
+  }
+</style>

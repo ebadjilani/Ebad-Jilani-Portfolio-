@@ -1,7 +1,7 @@
 ---
 // Every project as a large card. While scrolling, each card slides up and rests
 // over the one before it. Without room, or with reduced motion, they are a
-// plain list. A whole card links to the live website.
+// plain list. A whole card links to its case study.
 import type { PageModel } from '../../lib/site/page.ts';
 import Picture from '../content/Picture.astro';
 import Icon from '../ui/Icon.astro';
@@ -21,7 +21,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
       id="work"
       eyebrow="Portfolio"
       title="Selected *work*"
-      text="Websites and products across several kinds of business. Each one opens its live site."
+      text="Websites and products across several kinds of business. Each one has its own case study."
     />
     <ol class="stack" data-stack>
       {projects.map((project, index) => (
@@ -38,14 +38,10 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
                 {project.industry && <p class="industry">{project.industry}</p>}
                 <p class="summary">{project.summary}</p>
                 {project.role && <p class="role">Role: {project.role}</p>}
-                {project.link && (
-                  <a
-                    class="visit"
-                    href={project.link.href}
-                    rel="external noopener noreferrer"
-                  >
-                    <span>{project.link.label}</span>
-                    <span class="sr-only"> ({project.title} website)</span>
+                {project.href && (
+                  <a class="visit" href={project.href}>
+                    <span>View case study</span>
+                    <span class="sr-only">: {project.title}</span>
                     <span class="round">
                       <Icon name="arrow" />
                     </span>
@@ -53,7 +49,10 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
                 )}
               </div>
               <div class="stage">
-                <div class="screen">
+                <div
+                  class="screen"
+                  style={`view-transition-name: shot-${project.slug}`}
+                >
                   <Picture
                     image={project.image}
                     sizes="(min-width: 80rem) 44rem, (min-width: 64rem) 55vw, 88vw"

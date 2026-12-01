@@ -42,7 +42,17 @@
     color: var(--color-ink);
   }
 
+  /* Pages cross-fade, and a project screenshot travels with the visitor. */
   @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-group(*) {
+      animation-duration: 600ms;
+      animation-timing-function: var(--ease-settle);
+    }
+
     html {
       scroll-behavior: smooth;
     }

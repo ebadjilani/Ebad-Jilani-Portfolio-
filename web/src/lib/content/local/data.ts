@@ -5,12 +5,14 @@
 // public website (observed 2026-11-27 and 2026-11-28). Unknown facts are left
 // out, never guessed. Do not add projects without the owner's approval.
 
-type Shape = 'screen' | 'phone' | 'portrait';
+type Shape = 'screen' | 'phone' | 'portrait' | 'full';
 
 const sizes: Record<Shape, { width: number; height: number }> = {
   screen: { width: 1800, height: 1125 },
   phone: { width: 780, height: 1560 },
   portrait: { width: 900, height: 1056 },
+  // Heights differ; the file itself decides what is shown.
+  full: { width: 1200, height: 5333 },
 };
 
 const captured = '2026-11-28';
@@ -77,6 +79,14 @@ function project(input: ProjectInput) {
     accent: input.accent,
     coverImage: image(`${slug}-home`, screens.home),
     mobileImage: image(`${slug}-mobile`, screens.phone, 'phone'),
+    homeCapture: {
+      ...image(
+        `${slug}-full`,
+        `The ${title} home page from top to bottom`,
+        'full',
+      ),
+      capturedOn: '2026-12-01',
+    },
     ...(input.myRole ? { myRole: input.myRole, roleConfirmed: true } : {}),
     // The owner approved these six projects for the portfolio.
     permissionGranted: true,

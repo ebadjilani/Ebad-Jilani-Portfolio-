@@ -1,0 +1,137 @@
+---
+import Picture from '../components/content/Picture.astro';
+import RichText from '../components/content/RichText.astro';
+import Experience from '../components/sections/Experience.astro';
+import Expertise from '../components/sections/Expertise.astro';
+import Marquee from '../components/sections/Marquee.astro';
+import Philosophy from '../components/sections/Philosophy.astro';
+import Accent from '../components/ui/Accent.astro';
+import Badge from '../components/ui/Badge.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Site from '../layouts/Site.astro';
+import { loadSite } from '../lib/site/load.ts';
+
+const site = await loadSite();
+const model = site?.model;
+const about = model?.about;
+const portrait = model?.hero.portrait;
+---
+
+<Site model={model} title="About | Ebad Jilani" description={model?.hero.text}>
+  {model && about && (
+    <>
+      <PageHero
+        eyebrow="About"
+        title="A bit *about* me"
+        text={model.hero.text}
+      />
+      <section class="story" aria-labelledby="story-heading">
+        <div class="wrap columns">
+          {portrait && (
+            <div class="arch">
+              <div class="halo" aria-hidden="true" data-speed="-40" />
+              <div data-speed="-20">
+                <Picture
+                  image={portrait}
+                  sizes="(min-width: 64rem) 30rem, 90vw"
+                  class="portrait"
+                />
+              </div>
+            </div>
+          )}
+          <div>
+            <h2 id="story-heading" class="sr-only">
+              My story
+            </h2>
+            {about.introduction && (
+              <p class="text-statement" data-words>
+                <Accent text={about.introduction} />
+              </p>
+            )}
+            <div class="biography" data-reveal>
+              <RichText value={about.biography} />
+            </div>
+            {model.title && (
+              <div class="role" data-reveal>
+                <Badge text={model.title} />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+      {model.services.length > 0 && (
+        <>
+          <Marquee words={model.services.map((service) => service.title)} />
+          <Expertise services={model.services} skills={model.skills} />
+        </>
+      )}
+      {about.principles.length > 0 && (
+        <Philosophy principles={about.principles} />
+      )}
+      <Experience items={model.experience} projects={model.projects} />
+    </>
+  )}
+</Site>
+
+<style>
+  .story {
+    padding-bottom: var(--space-section);
+  }
+
+  .columns {
+    display: grid;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .arch {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 30rem);
+    margin-inline: auto;
+    padding-top: 3rem;
+    overflow: hidden;
+    border-radius: 999px 999px var(--radius-large) var(--radius-large);
+    background:
+      radial-gradient(70% 55% at 50% 30%, var(--color-peach), transparent 75%),
+      var(--color-blush);
+  }
+
+  .halo {
+    position: absolute;
+    z-index: -1;
+    top: 12%;
+    left: 12%;
+    width: 76%;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+    border-radius: var(--radius-pill);
+    aspect-ratio: 1;
+  }
+
+  .arch :global(.portrait) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: -2rem;
+  }
+
+  .biography {
+    margin-top: 2.5rem;
+  }
+
+  .biography :global(.rich) {
+    font-size: var(--text-lead);
+    line-height: 1.7;
+  }
+
+  .role {
+    margin-top: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    .columns {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 5rem;
+    }
+  }
+</style>

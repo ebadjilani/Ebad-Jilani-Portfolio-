@@ -177,17 +177,18 @@ function readStatements() {
   }
 }
 
-/** The portrait, its light and the signature move at their own pace. */
+/** The home portrait, its light and the signature move at their own pace. */
 function parallax() {
-  const hero = document.querySelector('#top');
-  if (hero) {
+  const hero = document.querySelector('section#top');
+  const portrait = document.querySelector('[data-portrait]');
+  if (hero && portrait) {
     const scrollTrigger = {
       trigger: hero,
       start: 'top top',
       end: 'bottom top',
       scrub: true,
     };
-    gsap.to('[data-portrait]', { y: 70, ease: 'none', scrollTrigger });
+    gsap.to(portrait, { y: 70, ease: 'none', scrollTrigger });
     gsap.to('[data-glow]', {
       y: 140,
       ease: 'none',
@@ -209,6 +210,168 @@ function parallax() {
   }
 }
 
+/** Follows an element across the screen, from entering to leaving. */
+const across = (trigger: Element) => ({
+  trigger,
+  start: 'top bottom',
+  end: 'bottom top',
+  scrub: true,
+});
+
+/** Decorations drift, rings turn, word bands travel and pictures settle. */
+function drift() {
+  for (const element of all('[data-speed]')) {
+    const distance = Number(element.dataset['speed'] ?? 0);
+    gsap.fromTo(
+      element,
+      { y: -distance / 2 },
+      { y: distance / 2, ease: 'none', scrollTrigger: across(element) },
+    );
+  }
+  for (const row of all('[data-marquee]')) {
+    const direction = Number(row.dataset['marquee']);
+    gsap.fromTo(
+      row,
+      { xPercent: direction < 0 ? 0 : -22 },
+      {
+        xPercent: direction < 0 ? -22 : 0,
+        ease: 'none',
+        scrollTrigger: across(row),
+      },
+    );
+  }
+  for (const rings of all('[data-spin]')) {
+    gsap.to(rings, {
+      rotate: 140,
+      ease: 'none',
+      scrollTrigger: across(rings),
+    });
+  }
+  for (const picture of all('[data-zoom]')) {
+    gsap.fromTo(
+      picture,
+      { scale: 1.16 },
+      { scale: 1, ease: 'none', scrollTrigger: across(picture) },
+    );
+  }
+  for (const line of all('[data-grow]')) {
+    gsap.from(line, {
+      scaleY: 0,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: line.parentElement,
+        start: 'top 75%',
+        end: 'bottom 60%',
+        scrub: true,
+      },
+    });
+  }
+  const cover = document.querySelector('[data-tilt]');
+  if (cover) {
+    gsap.fromTo(
+      cover,
+      { rotateX: 16, scale: 0.94, transformPerspective: 1400 },
+      {
+        rotateX: 0,
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: cover,
+          start: 'top bottom',
+          end: 'top 25%',
+          scrub: true,
+        },
+      },
+    );
+  }
+}
+
+/** Line drawings are traced as they arrive. */
+function drawLines() {
+  for (const drawing of all('[data-draw]').filter(isBelow)) {
+    const strokes = drawing.querySelectorAll('[pathLength]');
+    const fills = drawing.querySelectorAll('.fill');
+    const timeline = gsap.timeline({
+      scrollTrigger: { trigger: drawing, start: 'top 85%', once: true },
+    });
+    timeline
+      .fromTo(
+        strokes,
+        { strokeDasharray: 1, strokeDashoffset: 1 },
+        {
+          strokeDashoffset: 0,
+          duration: 1.4,
+          ease: 'power2.inOut',
+          stagger: 0.12,
+          // Dashes would distort the finished drawing.
+          clearProps: 'strokeDasharray,strokeDashoffset',
+        },
+      )
+      .from(
+        fills,
+        {
+          scale: 0,
+          transformOrigin: 'center',
+          duration: 0.6,
+          ease: 'back.out(2)',
+        },
+        '-=0.6',
+      );
+  }
+}
+
+/** The case study window holds still while the real home page scrolls by. */
+function driveCapture() {
+  const viewport = document.querySelector<HTMLElement>('[data-capture]');
+  const holder = viewport?.closest<HTMLElement>('[data-capture-pin]');
+  const picture = viewport?.querySelector('img');
+  if (!viewport || !holder || !picture) return;
+  // Too short a window to hold the frame: it stays scrollable by hand.
+  if (holder.offsetHeight + 96 > window.innerHeight) return;
+  viewport.classList.add('is-driven');
+  viewport.removeAttribute('tabindex');
+  viewport.scrollTop = 0;
+  const travel = () =>
+    Math.max(0, picture.offsetHeight - viewport.offsetHeight);
+  gsap.to(picture, {
+    y: () => -travel(),
+    ease: 'none',
+    scrollTrigger: {
+      trigger: holder,
+      start: 'top 88px',
+      // Long enough to read, short enough not to trap the reader.
+      end: () => `+=${Math.min(travel() * 0.8, window.innerHeight * 3.5)}`,
+      pin: true,
+      scrub: 0.4,
+      invalidateOnRefresh: true,
+      // Measured before the triggers further down the page.
+      refreshPriority: 1,
+    },
+  });
+  return () => {
+    viewport.classList.remove('is-driven');
+    viewport.setAttribute('tabindex', '0');
+  };
+}
+
+/** Round buttons lean towards the pointer. */
+function magnets() {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  for (const button of all('[data-magnet]')) {
+    const x = gsap.quickTo(button, 'x', { duration: 0.5, ease: 'power3' });
+    const y = gsap.quickTo(button, 'y', { duration: 0.5, ease: 'power3' });
+    button.addEventListener('pointermove', (event) => {
+      const box = button.getBoundingClientRect();
+      x((event.clientX - box.left - box.width / 2) * 0.18);
+      y((event.clientY - box.top - box.height / 2) * 0.18);
+    });
+    button.addEventListener('pointerleave', () => {
+      x(0);
+      y(0);
+    });
+  }
+}
+
 export async function start() {
   // Line breaks depend on the final fonts.
   await document.fonts.ready;
@@ -221,7 +384,11 @@ export async function start() {
   media.add(`${mouse} and (min-height: 36rem)`, () => pinProjects());
 
   const steps = [
+    driveCapture,
     parallax,
+    drift,
+    drawLines,
+    magnets,
     () => {
       if (window.matchMedia(stacking).matches) recedeProjects();
     },

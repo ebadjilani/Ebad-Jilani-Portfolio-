@@ -155,6 +155,8 @@ export interface Project extends ProjectCard {
   fullDescription: RichTextBlock[];
   technologies: Technology[];
   story: StoryBlock[];
+  /** The whole home page of the project's website, as one tall image. */
+  homeCapture?: SiteImage | undefined;
   relatedProjects: ProjectReference[];
   urlCheckedOn?: string | undefined;
   agencyCredit?: string | undefined;
