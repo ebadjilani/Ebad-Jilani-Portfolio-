@@ -1,6 +1,6 @@
 # 0015: Solid 3D scenes in the expertise tiles
 
-Status: Built on `feature/expertise-3d`. Awaiting approval to merge into `main`.
+Status: Accepted. Merged into `main`.
 Replaces the line drawings of decision 0013.
 
 ## Decision
