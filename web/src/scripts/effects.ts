@@ -377,42 +377,6 @@ function lightNodes() {
   }
 }
 
-/** Line drawings are traced as they arrive. */
-function drawLines() {
-  for (const drawing of all('[data-draw]').filter(isBelow)) {
-    const strokes = drawing.querySelectorAll('[pathLength]');
-    const fills = drawing.querySelectorAll('.fill');
-    // Hidden at once: a staggered tween would leave later strokes showing.
-    gsap.set(strokes, { strokeDasharray: 1, strokeDashoffset: 1 });
-    const timeline = gsap.timeline({
-      scrollTrigger: { trigger: drawing, start: 'top 85%', once: true },
-    });
-    timeline
-      .fromTo(
-        strokes,
-        { strokeDasharray: 1, strokeDashoffset: 1 },
-        {
-          strokeDashoffset: 0,
-          duration: 1.4,
-          ease: 'power2.inOut',
-          stagger: 0.12,
-          // Dashes would distort the finished drawing.
-          clearProps: 'strokeDasharray,strokeDashoffset',
-        },
-      )
-      .from(
-        fills,
-        {
-          scale: 0,
-          transformOrigin: 'center',
-          duration: 0.6,
-          ease: 'back.out(2)',
-        },
-        '-=0.6',
-      );
-  }
-}
-
 /** The case study window holds still while the real home page scrolls by. */
 function driveCapture() {
   const viewport = document.querySelector<HTMLElement>('[data-capture]');
@@ -480,7 +444,6 @@ export async function start() {
     driveCapture,
     parallax,
     drift,
-    drawLines,
     lightNodes,
     expandPanels,
     magnets,

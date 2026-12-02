@@ -30,6 +30,34 @@ function uncoverFocusedProject() {
   });
 }
 
+/**
+ * The 3D scenes turn a little towards the pointer. Plain events setting two
+ * numbers; the stylesheet does the rest.
+ */
+function tiltScenes() {
+  if (
+    !window.matchMedia(
+      '(hover: hover) and (prefers-reduced-motion: no-preference)',
+    ).matches
+  ) {
+    return;
+  }
+  for (const scene of document.querySelectorAll<HTMLElement>('[data-scene]')) {
+    const tile = scene.closest('li') ?? scene;
+    tile.addEventListener('pointermove', (event) => {
+      const box = tile.getBoundingClientRect();
+      const x = ((event.clientX - box.left) / box.width) * 2 - 1;
+      const y = ((event.clientY - box.top) / box.height) * 2 - 1;
+      scene.style.setProperty('--tx', x.toFixed(3));
+      scene.style.setProperty('--ty', y.toFixed(3));
+    });
+    tile.addEventListener('pointerleave', () => {
+      scene.style.removeProperty('--tx');
+      scene.style.removeProperty('--ty');
+    });
+  }
+}
+
 /** Orbits stand still while off screen, so they cost nothing unseen. */
 function watchOrbits() {
   const orbits = Array.from(document.querySelectorAll('[data-orbit]'));
@@ -67,5 +95,6 @@ function loadEffects() {
 
 startTyping();
 watchOrbits();
+tiltScenes();
 uncoverFocusedProject();
 loadEffects();

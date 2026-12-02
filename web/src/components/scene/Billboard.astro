@@ -1,0 +1,121 @@
+---
+// Something that always faces the viewer, however the scene is turned. Slices at
+// different depths give it thickness when the scene tilts.
+interface Props {
+  x?: number;
+  y?: number;
+  z?: number;
+  w: number;
+  h: number;
+  /** Extra depth slices behind the face. */
+  depth?: number;
+  shape?: 'shield' | 'ring' | 'sphere';
+  tone: 'paper' | 'blush' | 'peach' | 'terra' | 'ink' | 'night';
+  rise?: number;
+}
+
+const {
+  x = 0,
+  y = 0,
+  z = 0,
+  w,
+  h,
+  depth = 0,
+  shape = 'sphere',
+  tone,
+  rise = 1,
+} = Astro.props;
+const layers = Array.from({ length: depth + 1 }, (_, index) => index);
+---
+
+<div
+  class={`board tone-${tone}`}
+  style={`--x:${String(x)};--y:${String(y)};--z:${String(z)};--w:${String(w)};--h:${String(h)};--rise:${String(rise)}`}
+>
+  <div class="turn">
+    {layers.map((layer) => (
+      <i class={`slice ${shape}`} style={`--back:${String(depth - layer)}`}>
+        {layer === depth && <slot />}
+      </i>
+    ))}
+  </div>
+</div>
+
+<style>
+  .board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transform: translate3d(
+      calc(var(--x) * 1cqw),
+      calc(var(--y) * 1cqw),
+      calc(var(--z) * (1 + (var(--lift, 1) - 1) * var(--rise)) * 1cqw)
+    );
+    transform-style: preserve-3d;
+    transition: transform 700ms var(--ease-settle);
+  }
+
+  /* Undoes the scene's own turn. */
+  .turn {
+    position: absolute;
+    transform: rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1));
+    transform-style: preserve-3d;
+  }
+
+  .slice {
+    position: absolute;
+    top: calc(var(--h) * -0.5cqw);
+    left: calc(var(--w) * -0.5cqw);
+    display: block;
+    width: calc(var(--w) * 1cqw);
+    height: calc(var(--h) * 1cqw);
+    background: linear-gradient(160deg, var(--front), var(--side));
+    transform: translateZ(calc(var(--back) * -0.45cqw));
+  }
+
+  /* Only the face carries the light. */
+  .slice:last-child {
+    background: linear-gradient(150deg, var(--top), var(--front) 80%);
+  }
+
+  .shield {
+    clip-path: polygon(
+      50% 0,
+      68% 7%,
+      88% 12%,
+      90% 36%,
+      86% 58%,
+      74% 76%,
+      50% 100%,
+      26% 76%,
+      14% 58%,
+      10% 36%,
+      12% 12%,
+      32% 7%
+    );
+  }
+
+  .ring {
+    border: calc(var(--w) * 0.11cqw) solid var(--side);
+    border-radius: var(--radius-pill);
+    background: none;
+  }
+
+  .ring:last-child {
+    border-color: var(--top);
+    background: none;
+  }
+
+  .sphere {
+    border-radius: var(--radius-pill);
+    background: radial-gradient(
+      circle at 34% 28%,
+      var(--top),
+      var(--front) 55%,
+      var(--side)
+    );
+    box-shadow: 0 1.2cqw 2.4cqw -0.6cqw rgb(40 20 14 / 40%);
+  }
+</style>

@@ -92,6 +92,43 @@
     padding-bottom: 0.14em;
   }
 
+  /* Shades for the solids in 3D scenes: top, face and side. */
+  .tone-paper {
+    --top: #fffdfc;
+    --front: #f1e5df;
+    --side: #dccbc2;
+  }
+
+  .tone-blush {
+    --top: #fceae2;
+    --front: #f3cdbd;
+    --side: #e0ad9a;
+  }
+
+  .tone-peach {
+    --top: #f8c9b6;
+    --front: #eea58c;
+    --side: #cf7f66;
+  }
+
+  .tone-terra {
+    --top: #d9705a;
+    --front: #b85840;
+    --side: #8f3f2c;
+  }
+
+  .tone-ink {
+    --top: #3a3230;
+    --front: #26201f;
+    --side: #151211;
+  }
+
+  .tone-night {
+    --top: #5a4741;
+    --front: #3c2f2b;
+    --side: #2a211f;
+  }
+
   .button {
     display: inline-flex;
     align-items: center;

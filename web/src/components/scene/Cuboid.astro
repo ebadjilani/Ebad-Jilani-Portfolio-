@@ -1,0 +1,91 @@
+---
+// A solid box in a scene. Sizes are in units of 1% of the scene's width.
+// Position is the centre of its footprint; z is the height of its base.
+interface Props {
+  x?: number;
+  y?: number;
+  z?: number;
+  w: number;
+  d: number;
+  h: number;
+  tone: 'paper' | 'blush' | 'peach' | 'terra' | 'ink' | 'night';
+  /** How strongly the box rises when its tile is hovered. */
+  rise?: number;
+  radius?: number;
+}
+
+const {
+  x = 0,
+  y = 0,
+  z = 0,
+  w,
+  d,
+  h,
+  tone,
+  rise = 1,
+  radius = 0,
+} = Astro.props;
+---
+
+<div
+  class={`cuboid tone-${tone}`}
+  style={`--x:${String(x)};--y:${String(y)};--z:${String(z)};--w:${String(w)};--d:${String(d)};--h:${String(h)};--rise:${String(rise)};--r:${String(radius)}`}
+>
+  <i class="top"></i>
+  <i class="front"></i>
+  <i class="side"></i>
+  <slot />
+</div>
+
+<style>
+  .cuboid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--w) * 1cqw);
+    height: calc(var(--d) * 1cqw);
+    transform: translate3d(
+      calc((var(--x) - var(--w) / 2) * 1cqw),
+      calc((var(--y) - var(--d) / 2) * 1cqw),
+      calc(var(--z) * (1 + (var(--lift, 1) - 1) * var(--rise)) * 1cqw)
+    );
+    transform-style: preserve-3d;
+    transition: transform 700ms var(--ease-settle);
+  }
+
+  i {
+    position: absolute;
+    display: block;
+  }
+
+  .top {
+    inset: 0;
+    border-radius: calc(var(--r) * 1cqw);
+    background: var(--top);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 28%);
+    transform: translateZ(calc(var(--h) * 1cqw));
+  }
+
+  /* The face towards the viewer's left. */
+  .front {
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: calc(var(--h) * 1cqw);
+    background: linear-gradient(to bottom, var(--front), var(--side));
+    transform: rotateX(90deg);
+    transform-origin: top;
+  }
+
+  /* The face towards the viewer's right, in shade. */
+  .side {
+    top: 0;
+    left: 100%;
+    width: calc(var(--h) * 1cqw);
+    height: 100%;
+    background: linear-gradient(to bottom, var(--side), var(--side));
+    filter: brightness(0.82);
+    transform: rotateY(-90deg);
+    transform-origin: left;
+  }
+</style>

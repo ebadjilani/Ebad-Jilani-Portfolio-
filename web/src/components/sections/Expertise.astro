@@ -2,7 +2,7 @@
 // A mosaic of drawn tiles, one for each thing the owner does. Tools appear only
 // once confirmed in content; the other line describes this repository.
 import type { PageModel } from '../../lib/site/page.ts';
-import Illustration from '../ui/Illustration.astro';
+import Scene3D from '../ui/Scene3D.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 interface Props {
@@ -31,7 +31,7 @@ const tools = skills.length
       {services.map((service, index) => (
         <li data-reveal>
           <div class="art">
-            <Illustration index={index} />
+            <Scene3D index={index} dark={index % 6 === 3} />
           </div>
           <h3 class="text-title">{service.title}</h3>
           <p>{service.summary}</p>
@@ -71,11 +71,8 @@ const tools = skills.length
   }
 
   .art {
-    max-width: 22rem;
-    margin: 0 auto 1rem;
     width: 100%;
-    color: var(--color-accent-ink);
-    transition: scale 700ms var(--ease-settle);
+    margin-bottom: 0.5rem;
   }
 
   h3 {
@@ -101,10 +98,6 @@ const tools = skills.length
   .mosaic > li:nth-child(6n + 4) {
     background-color: var(--color-ink);
     color: var(--color-paper);
-  }
-
-  .mosaic > li:nth-child(6n + 4) .art {
-    color: var(--color-peach);
   }
 
   .mosaic > li:nth-child(6n + 4) p {
@@ -142,12 +135,6 @@ const tools = skills.length
     font-style: italic;
   }
 
-  @media (hover: hover) {
-    .mosaic > li:hover .art {
-      scale: 1.07;
-    }
-  }
-
   @media (width >= 40rem) {
     .mosaic {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -177,12 +164,6 @@ const tools = skills.length
     .mosaic > li:nth-child(6n + 5),
     .mosaic > li:nth-child(6n) {
       grid-column: span 6;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .art {
-      transition: none;
     }
   }
 </style>

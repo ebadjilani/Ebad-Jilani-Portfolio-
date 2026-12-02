@@ -1,0 +1,63 @@
+---
+// A round solid, built from thin discs stacked on one another.
+interface Props {
+  x?: number;
+  y?: number;
+  z?: number;
+  r: number;
+  h: number;
+  tone: 'paper' | 'blush' | 'peach' | 'terra' | 'ink' | 'night';
+  rise?: number;
+  /** Number of discs; more is smoother. */
+  slices?: number;
+}
+
+const { x = 0, y = 0, z = 0, r, h, tone, rise = 1, slices = 14 } = Astro.props;
+const step = h / slices;
+---
+
+<div
+  class={`cylinder tone-${tone}`}
+  style={`--x:${String(x)};--y:${String(y)};--z:${String(z)};--r:${String(r)};--rise:${String(rise)}`}
+>
+  {Array.from({ length: slices + 1 }, (_, index) => (
+    <i
+      class:list={['disc', { cap: index === slices }]}
+      style={`--at:${String((step * index).toFixed(3))}`}
+    />
+  ))}
+</div>
+
+<style>
+  .cylinder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--r) * 2cqw);
+    height: calc(var(--r) * 2cqw);
+    transform: translate3d(
+      calc((var(--x) - var(--r)) * 1cqw),
+      calc((var(--y) - var(--r)) * 1cqw),
+      calc(var(--z) * (1 + (var(--lift, 1) - 1) * var(--rise)) * 1cqw)
+    );
+    transform-style: preserve-3d;
+    transition: transform 700ms var(--ease-settle);
+  }
+
+  .disc {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(100deg, var(--front), var(--side));
+    transform: translateZ(calc(var(--at) * 1cqw));
+  }
+
+  .cap {
+    background: radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--top) 100%, white),
+      var(--top) 70%
+    );
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
+  }
+</style>
