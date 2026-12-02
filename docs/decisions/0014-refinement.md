@@ -1,6 +1,6 @@
 # 0014: Typing headline, equal cards and technology orbit
 
-Status: Built on `feature/refinement`. Pushed for review; not merged.
+Status: Accepted. Merged into `main`.
 
 ## Decisions
 
