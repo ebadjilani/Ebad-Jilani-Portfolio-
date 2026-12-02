@@ -143,6 +143,8 @@ export const homePage = z.object({
     }),
   ),
   faqs: list(z.object({ question: text, answer: text })),
+  /** Words that take turns in the headline's accent. */
+  headlineWords: list(text),
 });
 
 export const aboutPage = z.object({

@@ -5,6 +5,7 @@
  * the first screen.
  */
 import { offsetInList, restingTop } from './stack.ts';
+import { startTyping } from './typing.ts';
 
 /**
  * Keyboard focus can land on a card that later ones cover. Scrolls back to the
@@ -27,6 +28,18 @@ function uncoverFocusedProject() {
     // After the browser's and the smoother's own focus scrolling.
     setTimeout(() => window.scrollTo({ top, behavior: 'instant' }), 60);
   });
+}
+
+/** Orbits stand still while off screen, so they cost nothing unseen. */
+function watchOrbits() {
+  const orbits = Array.from(document.querySelectorAll('[data-orbit]'));
+  if (orbits.length === 0) return;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('is-away', !entry.isIntersecting);
+    }
+  });
+  for (const orbit of orbits) observer.observe(orbit);
 }
 
 function loadEffects() {
@@ -52,5 +65,7 @@ function loadEffects() {
   }
 }
 
+startTyping();
+watchOrbits();
 uncoverFocusedProject();
 loadEffects();

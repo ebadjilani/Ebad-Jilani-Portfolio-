@@ -18,6 +18,14 @@ export const homePage = defineType({
       of: [defineArrayMember({ type: 'service' })],
     }),
     defineField({
+      name: 'headlineWords',
+      title: 'Headline words',
+      type: 'array',
+      of: [defineArrayMember({ type: 'string' })],
+      description:
+        'Words typed in turn in place of the *starred* word. The first is shown without animation.',
+    }),
+    defineField({
       name: 'faqs',
       title: 'Questions and answers',
       type: 'array',

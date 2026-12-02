@@ -372,7 +372,8 @@ const expertise = (title: string, summary: string) => ({
 export const homePage = {
   _id: 'homePage',
   // Words between asterisks are set in the italic accent.
-  headline: 'I build web products that are *made to last*',
+  headline: 'I build web *Products* that are made to last',
+  headlineWords: ['Products', 'Experiences', 'Platforms'],
   intro:
     'Hi, I’m Ebad Jilani, a software engineer and full-stack developer working across web applications, software products and CMS platforms.',
   services: [
@@ -469,3 +470,27 @@ export const aboutPage = {
     },
   ],
 };
+
+// Named by the owner on 2026-12-02 as their own skills. The order places them on
+// the orbits of the About panel: three, then four, then five.
+const skill = (name: string, category: string) => ({
+  name,
+  category,
+  showInExpertise: true,
+  confirmed: true,
+});
+
+export const skills = [
+  skill('WordPress', 'CMS'),
+  skill('TypeScript', 'Language'),
+  skill('JavaScript', 'Language'),
+  skill('React', 'Front-end'),
+  skill('Next.js', 'Front-end'),
+  skill('Node.js', 'Back-end'),
+  skill('NestJS', 'Back-end'),
+  skill('Python', 'Language'),
+  skill('PostgreSQL', 'Data'),
+  skill('MongoDB', 'Data'),
+  skill('AWS', 'Cloud'),
+  skill('Docker', 'Cloud'),
+];

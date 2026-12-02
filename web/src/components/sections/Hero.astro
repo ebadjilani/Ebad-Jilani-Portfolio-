@@ -8,9 +8,11 @@ import Icon from '../ui/Icon.astro';
 
 type Props = PageModel['hero'] & { name: string };
 
-const { badge, headline, text, portrait, primary, secondary, name } =
+const { badge, headline, words, text, portrait, primary, secondary, name } =
   Astro.props;
 const parts = accentParts(headline);
+// The widest word sets the width, so the lines never move as words change.
+const widest = words.reduce((a, b) => (b.length > a.length ? b : a), '');
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-heading">
@@ -22,7 +24,22 @@ const parts = accentParts(headline);
         {parts.map((part, index) => (
           <>
             {index > 0 && ' '}
-            {part.accent ? (
+            {part.accent && words.length > 1 ? (
+              <>
+                <span class="sr-only">{part.text}</span>
+                <em
+                  class="accent line rotator enter"
+                  aria-hidden="true"
+                  data-rotator={JSON.stringify(words)}
+                >
+                  <span class="sizer">{widest}</span>
+                  <span class="typed">
+                    <span data-typed>{part.text}</span>
+                    <i class="caret" />
+                  </span>
+                </em>
+              </>
+            ) : part.accent ? (
               <em class="accent line enter">{part.text}</em>
             ) : (
               <span class="line enter">{part.text}</span>
@@ -74,6 +91,7 @@ const parts = accentParts(headline);
   }
 
   .glow {
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -107,7 +125,7 @@ const parts = accentParts(headline);
   }
 
   h1 {
-    max-width: 17ch;
+    max-width: 12em;
     margin-top: 1.5rem;
   }
 
@@ -120,6 +138,46 @@ const parts = accentParts(headline);
     padding-bottom: 0.08em;
     font-size: 1.1em;
     line-height: 1.02;
+  }
+
+  /* The accent word types in place. The widest word reserves the space. */
+  .rotator {
+    display: grid;
+    grid-template-columns: max-content;
+  }
+
+  .sizer,
+  .typed {
+    grid-area: 1 / 1;
+  }
+
+  .sizer {
+    visibility: hidden;
+  }
+
+  .caret {
+    display: none;
+    width: 0.055em;
+    height: 0.78em;
+    margin-left: 0.07em;
+    border-radius: 1px;
+    background-color: var(--color-accent);
+    vertical-align: -0.04em;
+  }
+
+  .rotator:global(.is-live) .caret {
+    display: inline-block;
+    animation: blink 1.05s steps(1) infinite;
+  }
+
+  .rotator:global(.is-typing) .caret {
+    animation: none;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
   }
 
   .lead {

@@ -114,6 +114,7 @@ export function buildPage(content: ReadyContent) {
       // Availability is shown only when the owner has stated it.
       badge: settings.contact.availability ?? settings.professionalTitle,
       headline: home.headline,
+      words: home.headlineWords,
       text: home.intro,
       portrait: about?.portrait,
       primary: settings.cta.primary.label,
@@ -127,6 +128,11 @@ export function buildPage(content: ReadyContent) {
     about: hasAbout
       ? {
           introduction: about?.introduction,
+          /** The first paragraph of the biography, in plain text. */
+          lead: about?.biography
+            .find((block) => !block.listItem && block.style !== 'h2')
+            ?.children.map((child) => child.text)
+            .join(''),
           biography: about?.biography ?? [],
           principles: about?.principles ?? [],
         }

@@ -25,7 +25,7 @@ const { principles } = Astro.props;
       <ol>
         {principles.map((principle, index) => (
           <li data-reveal>
-            <span class="node" aria-hidden="true">
+            <span class="node" aria-hidden="true" data-node>
               {index + 1}
             </span>
             <div class="card">
@@ -101,6 +101,17 @@ const { principles } = Astro.props;
     font-family: var(--font-serif);
     font-size: 1.75rem;
     font-style: italic;
+    transition:
+      background-color 500ms,
+      color 500ms,
+      scale 600ms var(--ease-settle);
+  }
+
+  /* Lit as the line reaches it. */
+  .node:global(.is-reached) {
+    background-color: var(--color-accent);
+    color: var(--color-paper);
+    scale: 1.12;
   }
 
   .card {

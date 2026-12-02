@@ -346,6 +346,7 @@ export type HomePage = {
   services?: Array<{
     _key: string;
   } & Service>;
+  headlineWords?: Array<string>;
   faqs?: Array<{
     _key: string;
   } & Faq>;
@@ -647,13 +648,14 @@ export type SiteSettingsQueryResult = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: homePageQuery
-// Query: *[_id == "homePage"][0]{    _id,    headline,    intro,    services[]{      title,      summary,      "relatedProjects": relatedProjects[]->{  title,  "slug": slug.current,  visibility}    },    faqs[]{question, answer}  }
+// Query: *[_id == "homePage"][0]{    _id,    headline,    intro,    services[]{      title,      summary,      "relatedProjects": relatedProjects[]->{  title,  "slug": slug.current,  visibility}    },    faqs[]{question, answer},    headlineWords  }
 export type HomePageQueryResult = {
   _id: "homePage";
   headline: null;
   intro: null;
   services: null;
   faqs: null;
+  headlineWords: null;
 } | {
   _id: "homePage";
   headline: string | null;
@@ -671,6 +673,7 @@ export type HomePageQueryResult = {
     question: string | null;
     answer: string | null;
   }> | null;
+  headlineWords: Array<string> | null;
 } | null;
 
 // Source: ../web/src/lib/sanity/queries.ts
@@ -1139,7 +1142,7 @@ export type PostsQueryResult = Array<{
 declare global {
   interface SanityQueries {
     "\n  *[_id == \"siteSettings\"][0]{\n    _id,\n    title,\n    description,\n    wordmark{text, logo {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}},\n    professionalTitle,\n    socialLinks[]{platform, url},\n    contact{email, bookingUrl, location, availability},\n    defaultSeo {title, description, image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}},\n    cta{primary {label, href}, contact {label, href}},\n    \"cvUrl\": cvFile.asset->url\n  }\n": | SiteSettingsQueryResult;
-    "\n  *[_id == \"homePage\"][0]{\n    _id,\n    headline,\n    intro,\n    services[]{\n      title,\n      summary,\n      \"relatedProjects\": relatedProjects[]->{\n  title,\n  \"slug\": slug.current,\n  visibility\n}\n    },\n    faqs[]{question, answer}\n  }\n": | HomePageQueryResult;
+    "\n  *[_id == \"homePage\"][0]{\n    _id,\n    headline,\n    intro,\n    services[]{\n      title,\n      summary,\n      \"relatedProjects\": relatedProjects[]->{\n  title,\n  \"slug\": slug.current,\n  visibility\n}\n    },\n    faqs[]{question, answer},\n    headlineWords\n  }\n": | HomePageQueryResult;
     "\n  *[_id == \"aboutPage\"][0]{\n    _id,\n    introduction,\n    portrait {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n    biography,\n    principles[]{title, text}\n  }\n": | AboutPageQueryResult;
     "\n  *[_type == \"project\" && visibility != \"hidden\"]\n    | order(coalesce(order, 999999) asc, title asc){\n  _id,\n  title,\n  \"slug\": slug.current,\n  shortDescription,\n  category,\n  coverImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  mobileImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  accent,\n  client,\n  clientApproved,\n  industry,\n  myRole,\n  duration{startDate, endDate, ongoing, note},\n  featured,\n  order,\n  visibility,\n  roleConfirmed,\n  permissionGranted,\n  liveUrl,\n  \"hasCaseStudy\": count(story) > 0\n}\n": | ProjectsQueryResult;
     "\n  *[_type == \"project\" && slug.current == $slug && visibility != \"hidden\"][0]{\n    \n  _id,\n  title,\n  \"slug\": slug.current,\n  shortDescription,\n  category,\n  coverImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  mobileImage {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n  accent,\n  client,\n  clientApproved,\n  industry,\n  myRole,\n  duration{startDate, endDate, ongoing, note},\n  featured,\n  order,\n  visibility,\n  roleConfirmed,\n  permissionGranted,\n  liveUrl,\n  \"hasCaseStudy\": count(story) > 0\n,\n    fullDescription,\n    technologies[]->{name, category},\n    story[]{\n      _key,\n      _type,\n      section,\n      heading,\n      body,\n      entries[]{statement, basis, confirmed},\n      image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n      images[] {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n      notes[]{text},\n      before {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n      after {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}\n    },\n    homeCapture {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n},\n    \"relatedProjects\": relatedProjects[]->{\n  title,\n  \"slug\": slug.current,\n  visibility\n},\n    urlCheckedOn,\n    agencyCredit,\n    seo {title, description, image {\n  \"assetId\": asset->_id,\n  \"dimensions\": asset->metadata.dimensions{width, height},\n  \"lqip\": asset->metadata.lqip,\n  crop,\n  hotspot,\n  alt,\n  caption,\n  capturedOn\n}}\n  }\n": | ProjectBySlugQueryResult;

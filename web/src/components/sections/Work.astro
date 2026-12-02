@@ -103,6 +103,8 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     position: relative;
     display: flex;
     flex-direction: column;
+    /* Every card is at least this tall, whatever its text. */
+    min-height: 36rem;
     overflow: hidden;
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-large);
@@ -188,6 +190,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 
   .copy {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: flex-start;
     padding: 1.25rem clamp(1.25rem, 0.5rem + 2.5vw, 3rem) 1.5rem;
@@ -237,7 +240,8 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     align-items: center;
     gap: 0.875rem;
     min-height: var(--size-control);
-    margin-top: 1rem;
+    margin-top: auto;
+    padding-top: 1rem;
     font-size: var(--text-small);
     font-weight: 700;
   }
@@ -289,11 +293,16 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     .phone {
       display: block;
     }
+
+    .card {
+      min-height: 46rem;
+    }
   }
 
   @media (width >= 64rem) {
     .card {
       display: grid;
+      min-height: 26rem;
       grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
     }
 
@@ -319,39 +328,51 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     }
   }
 
-  /* Stacking, on phones tall enough to hold a whole card. */
-  @media (height >= 44rem) and (prefers-reduced-motion: no-preference) {
-    .project {
-      position: sticky;
-      top: var(--rest);
+  /* Stacking, in three size classes. The script repeats these conditions. */
+  @media (prefers-reduced-motion: no-preference) {
+    @media (width < 40rem) and (height >= 44rem) {
+      .project {
+        position: sticky;
+        top: var(--rest);
+      }
+
+      .project + .project {
+        margin-top: 36vh;
+      }
     }
 
-    .project + .project {
-      margin-top: 36vh;
-    }
-  }
+    @media (40rem <= width < 64rem) and (height >= 56rem) {
+      .project {
+        position: sticky;
+        top: var(--rest);
+      }
 
-  /* Stacking on wide screens, where cards take the height of the window. */
-  @media (width >= 64rem) and (height >= 36rem) and (prefers-reduced-motion: no-preference) {
-    .project {
-      --step: 1rem;
-      position: sticky;
-      top: var(--rest);
+      .project + .project {
+        margin-top: 36vh;
+      }
     }
 
-    .project + .project {
-      margin-top: 55vh;
-    }
+    @media (width >= 64rem) and (height >= 36rem) {
+      .project {
+        --step: 1rem;
+        position: sticky;
+        top: var(--rest);
+      }
 
-    .card {
-      /* Room for the navigation, every earlier edge and a margin below. */
-      height: min(38rem, calc(100svh - 11rem));
-    }
+      .project + .project {
+        margin-top: 55vh;
+      }
 
-    /* Smooth scrolling moves the page itself, so the script pins instead. */
-    :global(html.has-smoother) .project {
-      position: relative;
-      top: auto;
+      .card {
+        /* Room for the navigation, every earlier edge and a margin below. */
+        height: min(38rem, calc(100svh - 11rem));
+      }
+
+      /* Smooth scrolling moves the page itself, so the script pins instead. */
+      :global(html.has-smoother) .project {
+        position: relative;
+        top: auto;
+      }
     }
   }
 </style>

@@ -30,7 +30,7 @@
 
   --text-*: initial;
 
-  --text-hero: clamp(2.375rem, 1.25rem + 3.5vw, 4.25rem);
+  --text-hero: clamp(2.125rem, 0.5rem + 4.2vw, 4rem);
   --text-hero--line-height: 1.08;
   --text-hero--letter-spacing: -0.022em;
 

@@ -79,6 +79,7 @@ describe('local content', () => {
         testimonials: [],
       }),
     );
+    assert.equal((await content.getSkills()).length, 12);
     assert.deepEqual(await content.getExperience(), []);
     assert.deepEqual(await content.getTestimonials(), []);
     assert.deepEqual(await content.getPosts(), []);

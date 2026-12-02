@@ -1,36 +1,64 @@
 ---
-// A dark panel: the statement lights up as it is read, then leads to the About
-// page. Rings of light turn slowly with the scroll.
+// A dark panel. The statement lights up as it is read, the technologies turn in
+// orbit beside it, and a way on leads to the About page.
 import Accent from '../ui/Accent.astro';
 import Icon from '../ui/Icon.astro';
+import TechOrbit from '../ui/TechOrbit.astro';
 
 interface Props {
   introduction?: string | undefined;
+  /** A sentence or two that sits under the statement. */
+  lead?: string | undefined;
+  focus: string[];
+  skills: string[];
 }
 
-const { introduction } = Astro.props;
+const { introduction, lead, focus, skills } = Astro.props;
 ---
 
 <section id="about" aria-labelledby="about-heading">
-  <div class="panel">
-    <div class="rings" aria-hidden="true" data-spin>
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-    <div class="wrap">
-      <h2 id="about-heading">About me</h2>
-      {introduction && (
-        <p class="statement" data-words>
-          <Accent text={introduction} />
+  <div class="panel" data-expand>
+    <div class="atmosphere" aria-hidden="true" data-speed="80"></div>
+    <div class="wrap layout">
+      <div class="copy">
+        <p class="eyebrow" data-reveal>
+          <span class="dot" aria-hidden="true"></span>
+          <span id="about-heading">About me</span>
         </p>
+        {introduction && (
+          <p class="statement" data-words>
+            <Accent text={introduction} />
+          </p>
+        )}
+        {lead && (
+          <p class="lead" data-reveal>
+            {lead}
+          </p>
+        )}
+        {focus.length > 0 && (
+          <ul class="focus" data-reveal>
+            {focus.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        )}
+        <div class="actions" data-reveal>
+          <a class="more" href="/about" data-magnet>
+            <span>More about me</span>
+            <span class="round">
+              <Icon name="arrow" size={22} />
+            </span>
+          </a>
+          <a class="quiet" href="/work">
+            See the work
+          </a>
+        </div>
+      </div>
+      {skills.length > 0 && (
+        <div class="stage" data-speed="-50">
+          <TechOrbit names={skills} />
+        </div>
       )}
-      <a class="more" href="/about" data-magnet>
-        <span>More about me</span>
-        <span class="round">
-          <Icon name="arrow" size={22} />
-        </span>
-      </a>
     </div>
   </div>
 </section>
@@ -46,14 +74,26 @@ const { introduction } = Astro.props;
     padding-block: var(--space-section);
     overflow: clip;
     border-radius: calc(var(--radius-large) * 1.5);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* Light gathers where the orbit is, and a trace of it at the far corner. */
+  .atmosphere {
+    position: absolute;
+    z-index: -1;
+    inset: -12% 0;
     background:
       radial-gradient(
-        50rem 34rem at 92% 108%,
-        color-mix(in srgb, var(--color-accent) 70%, transparent),
-        transparent 68%
+        46rem 34rem at 88% 52%,
+        color-mix(in srgb, var(--color-accent) 46%, transparent),
+        transparent 70%
       ),
-      var(--color-ink);
-    color: var(--color-paper);
+      radial-gradient(
+        30rem 22rem at 0% 0%,
+        color-mix(in srgb, var(--color-peach) 14%, transparent),
+        transparent 70%
+      );
   }
 
   .panel :global(.accent) {
@@ -64,71 +104,131 @@ const { introduction } = Astro.props;
     outline-color: var(--color-peach);
   }
 
-  .rings {
-    position: absolute;
-    z-index: -1;
-    top: -14rem;
-    right: -10rem;
-    width: 38rem;
-    aspect-ratio: 1;
+  .layout {
+    display: grid;
+    gap: 3.5rem;
+    align-items: center;
   }
 
-  .rings span {
-    position: absolute;
-    border: 1px solid color-mix(in srgb, var(--color-peach) 32%, transparent);
-    border-radius: 45% 55% 52% 48%;
-    inset: 0;
-  }
-
-  .rings span:nth-child(2) {
-    border-radius: 55% 45% 42% 58%;
-    inset: 4rem;
-  }
-
-  .rings span:nth-child(3) {
-    border-radius: 48% 52% 60% 40%;
-    inset: 8rem;
-  }
-
-  h2 {
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
     color: var(--color-peach);
     font-family: var(--font-serif);
     font-size: var(--text-lead);
     font-style: italic;
-    font-weight: 400;
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-peach);
   }
 
   .statement {
-    max-width: 20ch;
+    max-width: 17em;
     margin-top: 1.5rem;
-    font-size: clamp(2.125rem, 1rem + 4.6vw, 5.25rem);
+    font-size: clamp(2rem, 1rem + 3.4vw, 4rem);
     font-weight: 500;
     letter-spacing: -0.02em;
-    line-height: 1.12;
+    line-height: 1.1;
+  }
+
+  .lead {
+    max-width: 46ch;
+    margin-top: 2rem;
+    color: color-mix(in srgb, var(--color-paper) 72%, var(--color-ink));
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  .focus {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .focus li {
+    padding: 0.4375rem 0.9375rem;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
+    border-radius: var(--radius-pill);
+    color: color-mix(in srgb, var(--color-paper) 86%, var(--color-ink));
+    font-size: var(--text-small);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-top: 2.75rem;
   }
 
   .more {
     display: inline-flex;
     align-items: center;
-    gap: 1.25rem;
-    margin-top: 3rem;
+    gap: 1.125rem;
+    min-height: var(--size-control);
+    padding: 0.5rem 0.5rem 0.5rem 1.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-peach);
+    color: var(--color-ink);
     font-weight: 600;
+    transition: background-color 300ms;
   }
 
   .round {
     display: grid;
-    width: 4.5rem;
-    height: 4.5rem;
+    width: 3rem;
+    height: 3rem;
     place-items: center;
     border-radius: var(--radius-pill);
-    background-color: var(--color-peach);
-    color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-peach);
     transition: rotate 500ms var(--ease-settle);
   }
 
+  .quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-control);
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--color-paper) 40%, transparent);
+    font-weight: 500;
+    transition: border-color 250ms;
+  }
+
+  .stage {
+    width: min(100%, 30rem);
+    margin-inline: auto;
+  }
+
   @media (hover: hover) {
+    .more:hover {
+      background-color: var(--color-paper);
+    }
+
     .more:hover .round {
       rotate: 45deg;
+    }
+
+    .quiet:hover {
+      border-color: var(--color-paper);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 3rem;
+    }
+
+    .stage {
+      width: min(100%, 34rem);
+      margin-inline: 0 -1.5rem;
     }
   }
 </style>

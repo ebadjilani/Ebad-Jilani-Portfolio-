@@ -38,7 +38,7 @@ const ready: ReadyContent = {
       contact: { label: 'Contact', href: '/#contact' },
     },
   },
-  home: { headline: 'Headline', services: [], faqs: [] },
+  home: { headline: 'Headline', services: [], faqs: [], headlineWords: [] },
   projects: [project('One')],
   experience: [],
   testimonials: [],

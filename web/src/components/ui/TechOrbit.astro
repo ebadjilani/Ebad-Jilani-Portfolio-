@@ -1,0 +1,272 @@
+---
+// Technologies in slow orbit: three paths, each turning at its own pace and in
+// its own direction, with every logo kept upright. Decorative; the same names are
+// listed as text in the expertise section. Pure CSS, so it costs no script.
+import { techIcons } from '../../lib/site/tech-icons.ts';
+
+interface Props {
+  names: string[];
+  class?: string | undefined;
+}
+
+const { names, class: className } = Astro.props;
+
+// How many logos each path carries, innermost first, and how each one turns.
+const orbits = [
+  { count: 3, seconds: 54, reverse: false, start: 0 },
+  { count: 4, seconds: 82, reverse: true, start: 38 },
+  { count: 5, seconds: 118, reverse: false, start: 14 },
+];
+let taken = 0;
+const paths = orbits.map((orbit) => {
+  const slice = names.slice(taken, taken + orbit.count);
+  taken += orbit.count;
+  return { ...orbit, names: slice };
+});
+const initials = (name: string) => name.replace(/[^A-Za-z]/g, '').slice(0, 2);
+---
+
+<div class:list={['orbit', className]} aria-hidden="true" data-orbit>
+  <div class="core">
+    <span>EJ</span>
+  </div>
+  {paths.map((orbit, index) => (
+    <div
+      class={`lane lane-${String(index + 1)}`}
+      style={`--seconds: ${String(orbit.seconds)}s; --way: ${orbit.reverse ? 'reverse' : 'normal'}; --back: ${orbit.reverse ? 'normal' : 'reverse'}`}
+    >
+      {orbit.names.map((name, slot) => {
+        const angle = orbit.start + (360 / orbit.names.length) * slot;
+        const icon = techIcons[name];
+        return (
+          <div class="slot" style={`--angle: ${String(angle)}deg`}>
+            <div class="pin">
+              <div class="counter">
+                <div class="upright">
+                  <span class="chip" data-name={name}>
+                    {icon ? (
+                      <svg viewBox="0 0 24 24" focusable="false">
+                        <path d={icon.path} fill={`#${icon.hex}`} />
+                      </svg>
+                    ) : name === 'AWS' ? (
+                      <svg viewBox="0 0 24 24" focusable="false">
+                        <text
+                          x="12"
+                          y="11.5"
+                          text-anchor="middle"
+                          font-size="9.5"
+                          font-weight="800"
+                          fill="#252f3e"
+                        >
+                          aws
+                        </text>
+                        <path
+                          d="M4 15.2c4.6 3 11.4 3 16 0M18.2 13.5l2 1.6-2.4.9"
+                          fill="none"
+                          stroke="#ff9900"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    ) : (
+                      <b>{initials(name)}</b>
+                    )}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  ))}
+</div>
+
+<style>
+  .orbit {
+    position: relative;
+    /* Everything inside is sized from the width of this box. */
+    container-type: size;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  /* A soft light where the paths meet. */
+  .orbit::before {
+    position: absolute;
+    inset: 22%;
+    border-radius: var(--radius-pill);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-peach) 34%, transparent),
+      transparent
+    );
+    content: '';
+  }
+
+  .core {
+    position: absolute;
+    inset: 38%;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background:
+      radial-gradient(
+        circle at 32% 28%,
+        var(--color-peach),
+        var(--color-accent) 78%
+      ),
+      var(--color-accent);
+    box-shadow:
+      0 0 0 1.4cqw color-mix(in srgb, var(--color-peach) 12%, transparent),
+      0 3cqw 6cqw -2cqw rgb(0 0 0 / 55%);
+    color: var(--color-ink);
+    font-size: 6cqw;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .lane {
+    position: absolute;
+    border: 1px solid color-mix(in srgb, var(--color-peach) 26%, transparent);
+    border-radius: var(--radius-pill);
+    animation: turn var(--seconds) linear infinite var(--way);
+  }
+
+  .lane-1 {
+    inset: 27%;
+    border-color: color-mix(in srgb, var(--color-peach) 38%, transparent);
+  }
+
+  .lane-2 {
+    inset: 12%;
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--color-peach) 24%, transparent);
+  }
+
+  .lane-3 {
+    inset: 0;
+    border-color: color-mix(in srgb, var(--color-peach) 15%, transparent);
+  }
+
+  .slot {
+    position: absolute;
+    inset: 0;
+    rotate: var(--angle);
+  }
+
+  /* The point on the path where a logo sits. */
+  .pin {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0;
+    height: 0;
+  }
+
+  /* Turned back against the path and the slot, so the logo stays upright. */
+  .counter {
+    animation: turn var(--seconds) linear infinite var(--back);
+  }
+
+  .upright {
+    rotate: calc(var(--angle) * -1);
+  }
+
+  .chip {
+    position: absolute;
+    top: -4.4cqw;
+    left: -4.4cqw;
+    display: grid;
+    width: 8.8cqw;
+    height: 8.8cqw;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-paper);
+    box-shadow:
+      0 1.2cqw 2.6cqw -1cqw rgb(0 0 0 / 55%),
+      0 0 0 0.5cqw color-mix(in srgb, var(--color-paper) 14%, transparent);
+    transition:
+      scale 400ms var(--ease-settle),
+      box-shadow 400ms;
+  }
+
+  /* Inner paths are closer and a little larger; outer ones recede. */
+  .lane-1 .chip {
+    scale: 1.08;
+  }
+
+  .lane-3 .chip {
+    scale: 0.92;
+  }
+
+  .chip svg {
+    width: 58%;
+    height: 58%;
+  }
+
+  .chip b {
+    color: var(--color-ink);
+    font-size: 3.2cqw;
+  }
+
+  /* The name appears beneath the logo under the pointer. */
+  .chip::after {
+    position: absolute;
+    top: calc(100% + 1cqw);
+    left: 50%;
+    padding: 0.6cqw 1.8cqw;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    content: attr(data-name);
+    font-size: 2.8cqw;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -0.6cqw);
+    transition:
+      opacity 250ms,
+      transform 400ms var(--ease-settle);
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .orbit:has(.chip:hover) .lane,
+    .orbit:has(.chip:hover) .counter {
+      animation-play-state: paused;
+    }
+
+    .chip:hover {
+      scale: 1.22;
+      box-shadow:
+        0 1.6cqw 3.4cqw -1cqw rgb(0 0 0 / 60%),
+        0 0 0 0.7cqw var(--color-peach);
+    }
+
+    .chip:hover::after {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  /* Held still while the panel is off screen or the visitor asks for calm. */
+  .orbit:global(.is-away) .lane,
+  .orbit:global(.is-away) .counter {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lane,
+    .counter {
+      animation: none;
+    }
+  }
+
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+</style>

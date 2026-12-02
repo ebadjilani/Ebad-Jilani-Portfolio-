@@ -110,8 +110,11 @@ function revealBlocks() {
 }
 
 /** Where the stylesheet stacks the cards. */
-const stacking =
-  '(min-width: 64rem) and (min-height: 36rem), (max-width: 63.99rem) and (min-height: 44rem)';
+const stacking = [
+  '(min-width: 64rem) and (min-height: 36rem)',
+  '(min-width: 40rem) and (max-width: 63.99rem) and (min-height: 56rem)',
+  '(max-width: 39.99rem) and (min-height: 44rem)',
+].join(', ');
 
 /** Holds each card in place while the next ones slide over it. */
 function pinProjects() {
@@ -135,8 +138,8 @@ function pinProjects() {
 
 /**
  * Each card rises out of a slight tilt while its screenshot, phone and words
- * settle into place. The card beneath sinks back and falls into shade. All of
- * it follows the scroll, in both directions.
+ * settle into place. The card beneath falls into shade. All of it follows the
+ * scroll, in both directions.
  */
 function choreographProjects() {
   const list = document.querySelector('[data-stack]');
@@ -204,20 +207,17 @@ function choreographProjects() {
 
     const next = cards[index + 1];
     if (!next) return;
-    // Earlier cards end up furthest back.
-    const depth = Math.min(cards.length - 1 - index, 4);
-    const departure = gsap.timeline({
-      defaults: { ease: 'none', immediateRender: false },
-      scrollTrigger: journey(next, index + 1),
-    });
-    departure
-      .fromTo(sheet, { scale: 1 }, { scale: 1 - depth * 0.028 }, 0)
-      .fromTo(
-        card.querySelector('[data-veil]'),
-        { opacity: 0 },
-        { opacity: 0.34 },
-        0,
-      );
+    // Covered cards keep their size, so every card matches. Only shade falls.
+    gsap.fromTo(
+      card.querySelector('[data-veil]'),
+      { opacity: 0 },
+      {
+        opacity: 0.34,
+        ease: 'none',
+        immediateRender: false,
+        scrollTrigger: journey(next, index + 1),
+      },
+    );
   });
 }
 
@@ -336,6 +336,47 @@ function drift() {
   }
 }
 
+/** The dark panel grows into place as it arrives; the orbit fades in. */
+function expandPanels() {
+  for (const panel of all('[data-expand]')) {
+    gsap.fromTo(
+      panel,
+      { scale: 0.94, transformOrigin: 'center top' },
+      {
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: panel,
+          start: 'top bottom',
+          end: 'top 30%',
+          scrub: true,
+        },
+      },
+    );
+  }
+  for (const orbit of all('[data-orbit]').filter(isBelow)) {
+    gsap.from(orbit, {
+      opacity: 0,
+      scale: 0.7,
+      duration: 1.6,
+      ease: 'power3.out',
+      clearProps: 'opacity,scale,transform',
+      scrollTrigger: { trigger: orbit, start: 'top 85%', once: true },
+    });
+  }
+}
+
+/** Each step of the philosophy lights as the drawn line reaches it. */
+function lightNodes() {
+  for (const node of all('[data-node]')) {
+    ScrollTrigger.create({
+      trigger: node,
+      start: 'top 62%',
+      toggleClass: { targets: node, className: 'is-reached' },
+    });
+  }
+}
+
 /** Line drawings are traced as they arrive. */
 function drawLines() {
   for (const drawing of all('[data-draw]').filter(isBelow)) {
@@ -440,6 +481,8 @@ export async function start() {
     parallax,
     drift,
     drawLines,
+    lightNodes,
+    expandPanels,
     magnets,
     () => {
       if (window.matchMedia(stacking).matches) choreographProjects();

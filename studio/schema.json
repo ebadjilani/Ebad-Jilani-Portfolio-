@@ -2201,6 +2201,16 @@
         },
         "optional": true
       },
+      "headlineWords": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "string"
+          }
+        },
+        "optional": true
+      },
       "faqs": {
         "type": "objectAttribute",
         "value": {

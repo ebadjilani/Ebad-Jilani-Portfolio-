@@ -29,7 +29,14 @@ const schema = site
       {model.services.length > 0 && (
         <Marquee words={model.services.map((service) => service.title)} />
       )}
-      {model.about && <AboutTeaser introduction={model.about.introduction} />}
+      {model.about && (
+        <AboutTeaser
+          introduction={model.about.introduction}
+          lead={model.about.lead}
+          focus={model.services.slice(0, 4).map((service) => service.title)}
+          skills={model.skills}
+        />
+      )}
       {model.services.length > 0 && (
         <Expertise services={model.services} skills={model.skills} />
       )}

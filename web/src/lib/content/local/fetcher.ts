@@ -1,7 +1,7 @@
 // Answers the site's queries from local content, in place of the CMS.
 import * as queries from '../../sanity/queries.ts';
 import type { Fetcher } from '../source.ts';
-import { aboutPage, homePage, projects, siteSettings } from './data.ts';
+import { aboutPage, homePage, projects, siteSettings, skills } from './data.ts';
 
 export const localFetcher: Fetcher = async (query, params) => {
   switch (query) {
@@ -17,9 +17,10 @@ export const localFetcher: Fetcher = async (query, params) => {
       return (
         projects.find((project) => project.slug === params['slug']) ?? null
       );
-    // Nothing confirmed yet: no experience, skills, testimonials or articles.
-    case queries.experienceQuery:
     case queries.skillsQuery:
+      return skills;
+    // Nothing confirmed yet: no experience, testimonials or articles.
+    case queries.experienceQuery:
     case queries.testimonialsQuery:
     case queries.postsQuery:
       return [];
